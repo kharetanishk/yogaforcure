@@ -18,6 +18,9 @@ import {
   type BuilderDoc,
   type BuilderMeta,
 } from "@/lib/blogBuilder";
+import { publishChecklist } from "@/lib/contentChecks";
+
+const wordCount = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
 
 type BlogBuilderProps = {
   initial?: {
@@ -93,6 +96,7 @@ export default function BlogBuilder({ initial }: BlogBuilderProps) {
   const doc: BuilderDoc = useMemo(() => ({ version: 1, meta, blocks }), [meta, blocks]);
   const bodyHtml = useMemo(() => renderBody(doc), [doc]);
   const h2Count = blocks.filter((b) => b.type === "heading" && b.level === 2 && b.text.trim()).length;
+  const checklist = useMemo(() => publishChecklist(doc, title, standfirst), [doc, title, standfirst]);
 
   function updateMeta<K extends keyof BuilderMeta>(key: K, value: BuilderMeta[K]) {
     setMeta((prev) => ({ ...prev, [key]: value }));
@@ -353,6 +357,58 @@ export default function BlogBuilder({ initial }: BlogBuilderProps) {
               onUpload={handleUpload}
               defaultAlt=""
             />
+          </section>
+
+          {/* Answers & trust */}
+          <section className="bg-[#faf8f5] border border-[#ddd5c8] rounded-xl p-3.5 space-y-3">
+            <h2 className="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#5b6b5b]">Answers & trust</h2>
+            <Field label={`Quick answer (40–60 words, now ${wordCount(meta.quickAnswer)})`}>
+              <textarea
+                rows={4}
+                className={`${inputCls} resize-y`}
+                value={meta.quickAnswer}
+                onChange={(e) => updateMeta("quickAnswer", e.target.value)}
+                placeholder="Answer the title question directly in the first sentence. Shown in a box at the top; AI tools quote it."
+              />
+            </Field>
+            <Field label="Sources (one per line: Title | https://link | Publisher | Year)">
+              <textarea
+                rows={4}
+                className={`${inputCls} resize-y font-mono text-xs`}
+                value={meta.sources}
+                onChange={(e) => updateMeta("sources", e.target.value)}
+                placeholder="Yoga for polycystic ovary syndrome | https://pubmed.ncbi.nlm.nih.gov/... | PubMed | 2023"
+              />
+            </Field>
+            <Field label="Medically reviewed by (optional)">
+              <input
+                className={inputCls}
+                value={meta.reviewedBy}
+                onChange={(e) => updateMeta("reviewedBy", e.target.value)}
+                placeholder="e.g. Dr. Name, Gynaecologist (leave empty if not reviewed)"
+              />
+            </Field>
+          </section>
+
+          {/* Before you publish */}
+          <section className="bg-[#faf8f5] border border-[#ddd5c8] rounded-xl p-3.5" aria-labelledby="checklist-heading">
+            <h2 id="checklist-heading" className="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#5b6b5b] mb-2">
+              Before you publish ({checklist.filter((c) => c.ok).length}/{checklist.length})
+            </h2>
+            <ul className="space-y-2">
+              {checklist.map((check) => (
+                <li key={check.label} className="flex gap-2 text-xs leading-relaxed">
+                  <span aria-hidden className={check.ok ? "text-[#2d5a2d]" : "text-[#b4691f]"}>
+                    {check.ok ? "✓" : "!"}
+                  </span>
+                  <span>
+                    <span className={`font-semibold ${check.ok ? "text-[#1a3a1a]" : "text-[#8a4d12]"}`}>{check.label}</span>
+                    {!check.ok && check.detail && <span className="block text-[#5b5b5b]">{check.detail}</span>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2 text-[11px] text-[#6b6b6b]">These are reminders; you can still publish.</p>
           </section>
 
           {/* SEO & publish */}

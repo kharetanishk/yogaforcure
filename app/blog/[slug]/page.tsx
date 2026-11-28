@@ -5,12 +5,18 @@ import FloatingNavbar from "@/components/FloatingNavbar";
 import Footer from "@/components/Footer";
 import BlogImageCollage from "@/components/blog/BlogImageCollage";
 import { prisma } from "@/lib/prisma";
-import { parseDoc } from "@/lib/blogBuilder";
+import { parseDoc, renderBody } from "@/lib/blogBuilder";
+import { enhanceLegacyHtml } from "@/lib/legacyPost";
+import { htmlToText } from "@/lib/contentChecks";
+import PostByline from "@/components/blog/PostByline";
+import AuthorBox from "@/components/blog/AuthorBox";
+import HealthDisclaimer from "@/components/blog/HealthDisclaimer";
+import RelatedPosts from "@/components/blog/RelatedPosts";
 import { RSS_ALTERNATES, SITE_NAME, pageTitle, postDescription, postTitle } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
 import { extractFaq } from "@/lib/faq";
-import { ABOUT_PATH, blogPosting, breadcrumb, countWords, faqPage, graph } from "@/lib/schema";
-import { INSTRUCTOR } from "@/lib/site";
+import { blogPosting, breadcrumb, countWords, faqPage, graph } from "@/lib/schema";
+import { INSTRUCTOR, SOCIAL_STATS } from "@/lib/site";
 
 const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://yogaforcure.in";
 
@@ -56,6 +62,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+/** Words in the post at 200 a minute, as "12 min read". */
+function readTimeOf(html: string): string {
+  const words = htmlToText(html).split(/\s+/).filter(Boolean).length;
+  return `${Math.max(1, Math.round(words / 200))} min read`;
+}
+
 export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params;
   const blog = await prisma.blog.findFirst({
@@ -65,17 +77,29 @@ export default async function BlogPostPage({ params }: Props) {
 
   if (!blog) notFound();
 
-  const builder = parseDoc(blog.content)?.meta;
-  const authorName = builder?.authorName.trim() || "Neha";
+  const doc = parseDoc(blog.content);
+  const builder = doc?.meta;
+  const authorName = builder?.authorName.trim() || INSTRUCTOR.name;
   const authorIsNeha = authorName.toLowerCase() === INSTRUCTOR.name.toLowerCase();
+  const headline = pageTitle(blog.title);
+
+  // Builder posts are rendered from their saved blocks, so template changes
+  // (quick answer, sources) apply without re-saving. Older plain-text posts get
+  // real headings and a quick-answer box at display time (lib/legacyPost.ts).
+  const bodyHtml = doc ? renderBody(doc) : enhanceLegacyHtml(blog.content).html;
 
   const url = `${baseUrl}/blog/${slug}`;
   // The FAQ is read from the post's own text, so it always matches what readers see.
   const faq = extractFaq(blog.content);
+  const crumbs = [
+    { name: "Home", path: "/" },
+    { name: "Blog", path: "/blog" },
+    { name: headline, path: `/blog/${slug}` },
+  ];
   const postSchema = graph(
     blogPosting({
       url,
-      headline: pageTitle(blog.title),
+      headline,
       description: postDescription(blog),
       images: blog.images.map((img) => img.url),
       datePublished: blog.createdAt,
@@ -87,19 +111,18 @@ export default async function BlogPostPage({ params }: Props) {
         description: builder?.authorTagline.trim() || undefined,
       },
     }),
-    breadcrumb([
-      { name: "Home", path: "/" },
-      { name: "Blog", path: "/blog" },
-      { name: pageTitle(blog.title), path: `/blog/${slug}` },
-    ]),
+    breadcrumb(crumbs),
     ...(faq.length > 0 ? [faqPage(faq, url)] : [])
   );
 
-  const formattedDate = blog.updatedAt.toLocaleDateString("en-GB", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
+  const readTime = builder?.readTime.trim() || readTimeOf(bodyHtml);
+  const stats = [
+    ...SOCIAL_STATS.map((s) => ({
+      value: `${s.count.toLocaleString("en-US")}${s.platform === "Students" ? "+" : ""}`,
+      label: s.platform === "Students" ? "Students Worldwide" : s.platform === "YouTube" ? "YouTube Subscribers" : "Instagram Followers",
+    })),
+    { value: "10+ Yrs", label: "Teaching Experience" },
+  ];
 
   return (
     <>
@@ -110,88 +133,62 @@ export default async function BlogPostPage({ params }: Props) {
         {/* ── Hero ── */}
         <div className="blog-post-hero">
           <div className="blog-post-hero-inner">
-            <div className="blog-hero-chip">
-              {builder
-                ? [builder.category, builder.date || formattedDate, builder.readTime]
-                    .filter((part) => part.trim())
-                    .join("  ·  ")
-                : <>Article &nbsp;·&nbsp; {formattedDate}</>}
-            </div>
-            <h1 className="blog-post-h1">{blog.title}</h1>
+            <nav aria-label="Breadcrumb" className="blog-hero-breadcrumb">
+              <ol>
+                {crumbs.map((crumb, i) => (
+                  <li key={crumb.path}>
+                    {i < crumbs.length - 1 ? <Link href={crumb.path}>{crumb.name}</Link> : <span aria-current="page">{crumb.name}</span>}
+                  </li>
+                ))}
+              </ol>
+            </nav>
+            {builder?.category.trim() && <div className="blog-hero-chip">{builder.category.trim()}</div>}
+            <h1 className="blog-post-h1">{headline}</h1>
             <p className="blog-post-sub">{blog.excerpt}</p>
             <div className="blog-post-hero-bottom">
-              <div className="blog-author-row">
-                <div className="blog-av">{authorName[0].toUpperCase()}</div>
-                <div>
-                  <div className="blog-av-name">
-                    {authorIsNeha ? (
-                      <Link href={ABOUT_PATH} rel="author" className="underline-offset-4 hover:underline">
-                        {builder ? authorName : "Neha — Yoga For Cure"}
-                      </Link>
-                    ) : (
-                      authorName
-                    )}
-                  </div>
-                  <div className="blog-av-role">
-                    {builder
-                      ? builder.authorTagline
-                      : <>10+ years teaching&nbsp;·&nbsp;3,200+ students worldwide</>}
-                  </div>
-                </div>
-              </div>
-              <div className="blog-hero-meta">
-                <span>{builder?.date.trim() || formattedDate}</span>
-                <span>Yoga For Cure</span>
-              </div>
+              <PostByline
+                authorName={authorName}
+                authorTagline={builder?.authorTagline.trim()}
+                isNeha={authorIsNeha}
+                published={blog.createdAt}
+                updated={blog.updatedAt}
+                readTime={readTime}
+                reviewedBy={builder?.reviewedBy}
+              />
             </div>
           </div>
         </div>
 
         {/* ── Stats ── */}
         <div className="blog-stats-bar">
-          <div className="blog-stat">
-            <span className="bst-n">3,32,000</span>
-            <span className="bst-l">YouTube Subscribers</span>
-          </div>
-          <div className="blog-stat">
-            <span className="bst-n">15,200+</span>
-            <span className="bst-l">Instagram Followers</span>
-          </div>
-          <div className="blog-stat">
-            <span className="bst-n">3,200+</span>
-            <span className="bst-l">Students Worldwide</span>
-          </div>
-          <div className="blog-stat">
-            <span className="bst-n">10+ Yrs</span>
-            <span className="bst-l">Teaching Experience</span>
-          </div>
+          {stats.map((stat) => (
+            <div key={stat.label} className="blog-stat">
+              <span className="bst-n">{stat.value}</span>
+              <span className="bst-l">{stat.label}</span>
+            </div>
+          ))}
         </div>
 
         {/* ── Article body ── */}
         <div className="blog-post-body">
           <div className="blog-post-container">
-            <nav className="blog-breadcrumb">
-              <Link href="/">Home</Link>
-              {" · "}
-              <Link href="/blog">Blog</Link>
-            </nav>
-
             {blog.images.length > 0 && (
               <div className="mb-10">
                 <BlogImageCollage
                   images={blog.images.map((img) => ({
                     id: img.id,
                     url: img.url,
-                    alt: img.alt || blog.title,
+                    alt: img.alt || headline,
                   }))}
                 />
               </div>
             )}
 
-            <div
-              className="prose-blog"
-              dangerouslySetInnerHTML={{ __html: blog.content }}
-            />
+            <div className="prose-blog" dangerouslySetInnerHTML={{ __html: bodyHtml }} />
+
+            <HealthDisclaimer />
+            {authorIsNeha && <AuthorBox />}
+            <RelatedPosts slug={slug} />
 
             <footer className="blog-post-footer">
               <Link href="/blog" className="blog-back-link">

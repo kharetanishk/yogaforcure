@@ -64,6 +64,12 @@ export type BuilderMeta = {
   authorName: string;
   authorTagline: string;
   showToc: boolean;
+  /** 40–60 words that answer the title question directly. Shown in a box at the top. */
+  quickAnswer: string;
+  /** One source per line: "Title | https://link | Publisher | Year". Shown as a Sources list. */
+  sources: string;
+  /** Optional "Medically reviewed by" name and role. Empty means the line is hidden. */
+  reviewedBy: string;
 };
 
 export type BuilderDoc = {
@@ -134,6 +140,9 @@ export function defaultMeta(): BuilderMeta {
     authorName: "Neha",
     authorTagline: "Yoga Instructor, Yoga For Cure",
     showToc: true,
+    quickAnswer: "",
+    sources: "",
+    reviewedBy: "",
   };
 }
 
@@ -319,10 +328,42 @@ function renderBlock(block: Block, anchorId?: string): string {
   }
 }
 
-/** The article body: optional "In this guide" list, then each block. */
+export type Source = { title: string; url: string; publisher: string; year: string };
+
+/** Reads the Sources box: one "Title | URL | Publisher | Year" per line. Lines without a web link are skipped. */
+export function parseSources(text: string): Source[] {
+  return text
+    .split("\n")
+    .map((line) => line.split("|").map((part) => part.trim()))
+    .filter(([title, url]) => Boolean(title) && /^https?:\/\//i.test(url ?? ""))
+    .map(([title, url, publisher = "", year = ""]) => ({ title, url, publisher, year }));
+}
+
+function renderQuickAnswer(text: string): string {
+  const answer = text.trim();
+  if (!answer) return "";
+  return `<div class="blog-quick-answer"><p class="blog-quick-answer-title">Quick answer</p><p>${inline(answer)}</p></div>`;
+}
+
+function renderSources(text: string): string {
+  const sources = parseSources(text);
+  if (sources.length === 0) return "";
+  const items = sources
+    .map((src) => {
+      const extra = [src.publisher, src.year].filter(Boolean).map(escapeHtml).join(", ");
+      return `<li><a href="${escapeHtml(src.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(src.title)}</a>${extra ? `, ${extra}` : ""}</li>`;
+    })
+    .join("");
+  return `<section class="blog-sources" aria-labelledby="sources"><h2 id="sources">Sources</h2><ol>${items}</ol></section>`;
+}
+
+/** The article body: quick answer, optional "In this guide" list, each block, then sources. */
 export function renderBody(doc: BuilderDoc): string {
   const anchors = headingAnchors(doc.blocks);
   const parts: string[] = [];
+
+  const quickAnswer = renderQuickAnswer(doc.meta.quickAnswer ?? "");
+  if (quickAnswer) parts.push(quickAnswer);
 
   const toc = tocHeadings(doc.blocks);
   if (doc.meta.showToc && toc.length >= 2) {
@@ -337,6 +378,9 @@ export function renderBody(doc: BuilderDoc): string {
     const html = renderBlock(block, anchors.get(index));
     if (html) parts.push(html);
   });
+
+  const sources = renderSources(doc.meta.sources ?? "");
+  if (sources) parts.push(sources);
 
   return parts.join("\n");
 }
