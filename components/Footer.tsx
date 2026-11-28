@@ -1,6 +1,18 @@
 "use client";
 
 import Link from "next/link";
+import { sectionHref } from "@/lib/site";
+
+// Homepage sections use the shared ids in lib/site.ts, so every link resolves.
+const FOOTER_LINKS = [
+  { href: "/about", label: "About Neha" },
+  { href: sectionHref("programs"), label: "Programs" },
+  { href: sectionHref("schedule"), label: "Schedule" },
+  { href: sectionHref("reviews"), label: "Reviews" },
+  { href: sectionHref("faq"), label: "FAQ" },
+  { href: "/gallery", label: "Gallery" },
+  { href: "/blog", label: "Blog" },
+];
 
 function InstagramIcon() {
   return (
@@ -26,21 +38,11 @@ export default function Footer() {
       <div className="max-w-7xl mx-auto text-center flex flex-col items-center justify-center">
         {/* Internal links */}
         <nav className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 mb-4 text-sm sm:text-base" aria-label="Footer navigation">
-          <Link href="/#why-learn-with-me" className="text-[#faf8f5] hover:text-[#9caf88] transition-colors">
-            About
-          </Link>
-          <Link href="/#what-we-offer" className="text-[#faf8f5] hover:text-[#9caf88] transition-colors">
-            Programs
-          </Link>
-          <Link href="/#weekly-live-sessions" className="text-[#faf8f5] hover:text-[#9caf88] transition-colors">
-            Schedule
-          </Link>
-          <Link href="/gallery" className="text-[#faf8f5] hover:text-[#9caf88] transition-colors">
-            Gallery
-          </Link>
-          <Link href="/blog" className="text-[#faf8f5] hover:text-[#9caf88] transition-colors">
-            Blog
-          </Link>
+          {FOOTER_LINKS.map((link) => (
+            <Link key={link.href} href={link.href} className="text-[#faf8f5] hover:text-[#9caf88] transition-colors">
+              {link.label}
+            </Link>
+          ))}
         </nav>
         <p className="text-sm sm:text-base">
           © {currentYear} Yoga for Cure

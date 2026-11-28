@@ -83,7 +83,7 @@ export default function SplashScreen({
             <div className="relative w-full aspect-[3/4] sm:aspect-[2/3] md:aspect-[3/4]">
               <Image
                 src="/gallery_yoga/yogachar.webp"
-                alt="Yoga meditation"
+                alt="Illustration of a woman meditating in lotus pose"
                 fill
                 className="object-contain"
                 priority

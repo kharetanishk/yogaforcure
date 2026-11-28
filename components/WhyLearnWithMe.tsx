@@ -1,10 +1,12 @@
 import Image from "next/image";
+import Link from "next/link";
 import { Check } from "lucide-react";
+import { SECTION_IDS, TEACHING_APPROACH } from "@/lib/site";
 
 export default function WhyLearnWithMe() {
   return (
     <section
-      id="why-learn-with-me"
+      id={SECTION_IDS.about}
       className="relative w-full bg-[#1a3a1a] py-16 sm:py-20 md:py-24 lg:py-32 scroll-mt-24 sm:scroll-mt-28"
     >
       <div className="max-w-7xl mx-auto px-6 sm:px-8 md:px-12 lg:px-16 xl:px-20">
@@ -48,13 +50,7 @@ export default function WhyLearnWithMe() {
 
             {/* Benefits List */}
             <ul className="space-y-4 sm:space-y-5 pt-2">
-              {[
-                "I carefully observe your posture and movement during live online yoga classes",
-                "I understand different body types, limitations, and pain patterns",
-                "I guide with experience — not random instructions or unsafe pushing",
-                "I teach yoga in fluent English, so every instruction feels clear and confident",
-                "I stay personally involved until you feel real strength, flexibility, and relief",
-              ].map((benefit, index) => (
+              {TEACHING_APPROACH.map((benefit, index) => (
                 <li key={index} className="flex items-start gap-4">
                   <span className="flex-shrink-0 mt-1">
                     <Check
@@ -90,12 +86,14 @@ export default function WhyLearnWithMe() {
               </p>
             </div>
 
-            {/* Hidden SEO Signal */}
-            <p className="sr-only">
-              Experienced Indian yoga instructor offering online yoga classes in
-              English for beginners, seniors, working professionals, and
-              international students.
-            </p>
+            <div className="pt-2">
+              <Link
+                href="/about"
+                className="inline-flex items-center justify-center px-7 py-3 rounded-full font-semibold bg-[#faf8f5] text-[#1a3a1a] hover:bg-[#9caf88] transition-colors"
+              >
+                More about Neha
+              </Link>
+            </div>
           </div>
         </div>
       </div>

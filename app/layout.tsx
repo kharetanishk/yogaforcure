@@ -68,9 +68,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <head>
-        <link rel="preload" as="image" href="/gallery_yoga/yogachar.webp" type="image/webp" fetchPriority="high" />
-      </head>
+      {/* The homepage splash image preloads itself (next/image priority in
+          SplashScreen); a preload here ran on every page and fetched it twice. */}
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >

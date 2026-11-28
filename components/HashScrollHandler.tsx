@@ -2,16 +2,9 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
+import { LEGACY_SECTION_IDS } from "@/lib/site";
 
-// Map hash links to actual section IDs
-const hrefToIdMap: Record<string, string> = {
-  "#about": "why-learn-with-me",
-  "#schedule": "weekly-live-sessions",
-  "#live-group-sessions": "live-group-sessions",
-  "#youtube-membership": "youtube-membership",
-  "#corporate-wellness": "corporate-wellness",
-  "#one-on-one-sessions": "one-on-one-sessions",
-};
+// Old section ids (e.g. /#why-learn-with-me) still land on the right section.
 
 export default function HashScrollHandler() {
   const pathname = usePathname();
@@ -25,7 +18,8 @@ export default function HashScrollHandler() {
     if (!hash) return;
 
     // Get the target ID from the hash
-    const targetId = hrefToIdMap[hash] || hash.replace("#", "");
+    const hashId = decodeURIComponent(hash.replace("#", ""));
+    const targetId = LEGACY_SECTION_IDS[hashId] ?? hashId;
 
     // Wait for page to be fully rendered
     const scrollToSection = () => {

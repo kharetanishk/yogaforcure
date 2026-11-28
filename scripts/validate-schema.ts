@@ -69,7 +69,10 @@ function checkNode(node: JsonNode): string[] {
   const problems: string[] = [];
   for (const type of typesOf(node)) {
     if (NOT_ALLOWED.includes(type)) problems.push(`${type} should not be used`);
-    for (const field of REQUIRED[type] ?? []) {
+    // A nested Organization without an @id is a mention (e.g. a credential's
+    // issuer), not the business itself, so it only needs a name.
+    const isMention = type === "Organization" && !node["@id"];
+    for (const field of isMention ? ["name"] : REQUIRED[type] ?? []) {
       if (isEmpty(node[field])) problems.push(`${type} missing ${field}`);
     }
     if (type === "FAQPage") {

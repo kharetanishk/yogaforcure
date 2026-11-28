@@ -1,6 +1,8 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import { SECTION_IDS } from "@/lib/site";
 import { Heart } from "lucide-react";
 
 const testimonials = [
@@ -57,11 +59,15 @@ const testimonials = [
 /** YouTube dark-theme comment card: avatar, name + time, body, like (red heart) + reply */
 function TestimonialCard({
   t,
+  copy = false,
 }: {
   t: (typeof testimonials)[number];
+  /** A looping copy: hidden from screen readers. */
+  copy?: boolean;
 }) {
   return (
     <motion.div
+      aria-hidden={copy || undefined}
       whileHover={{ backgroundColor: "rgba(39, 39, 39, 0.95)" }}
       transition={{ type: "tween", duration: 0.2 }}
       className="w-[320px] sm:w-[380px] shrink-0 rounded-xl bg-[#272727] px-4 py-3 sm:px-5 sm:py-4"
@@ -118,12 +124,55 @@ function TestimonialCard({
   );
 }
 
+const subscribeNever = () => () => {};
+
+// Each review is in the page HTML exactly once: the first three in the top
+// row, the rest in the bottom row. The copies that make the rows loop are
+// added in the browser only and hidden from screen readers.
+const ROWS = [testimonials.slice(0, 3), testimonials.slice(3)];
+
+// Copies per row so one half of the moving track is wider than the screen.
+const LOOP_COPIES = 4;
+
+function MarqueeRow({
+  items,
+  direction,
+  animate,
+}: {
+  items: (typeof testimonials)[number][];
+  direction: "left" | "right";
+  animate: boolean;
+}) {
+  return (
+    <div className="relative overflow-hidden">
+      <div
+        className={`flex w-max gap-5 sm:gap-6 ${animate ? `testimonial-marquee-${direction}` : ""}`}
+      >
+        {items.map((t) => (
+          <TestimonialCard key={`${t.name}-${t.role}`} t={t} />
+        ))}
+        {animate &&
+          Array.from({ length: LOOP_COPIES - 1 }, (_, copy) =>
+            items.map((t) => (
+              <TestimonialCard key={`${t.name}-${t.role}-copy-${copy}`} t={t} copy />
+            )),
+          )}
+      </div>
+    </div>
+  );
+}
+
 export default function Testimonials() {
   const prefersReducedMotion = useReducedMotion();
-  const track = [...testimonials, ...testimonials];
+  // false in the server HTML, true once the page runs in the browser.
+  const mounted = useSyncExternalStore(subscribeNever, () => true, () => false);
+  const animate = mounted && !prefersReducedMotion;
 
   return (
-    <section className="relative py-20 lg:py-32 px-4 sm:px-6 lg:px-8 bg-[#0f0f0f] overflow-hidden">
+    <section
+      id={SECTION_IDS.reviews}
+      className="relative py-20 lg:py-32 px-4 sm:px-6 lg:px-8 bg-[#0f0f0f] overflow-hidden scroll-mt-24"
+    >
       <div className="relative max-w-7xl mx-auto">
         {/* Section header — dark theme */}
         <motion.div
@@ -152,24 +201,8 @@ export default function Testimonials() {
           transition={{ duration: 0.7 }}
           className="space-y-6"
         >
-          <div className="relative overflow-hidden">
-            <div
-              className={`flex w-max gap-5 sm:gap-6 ${prefersReducedMotion ? "" : "testimonial-marquee-left"}`}
-            >
-              {track.map((t, i) => (
-                <TestimonialCard key={`${t.name}-${t.role}-${i}`} t={t} />
-              ))}
-            </div>
-          </div>
-          <div className="relative overflow-hidden">
-            <div
-              className={`flex w-max gap-5 sm:gap-6 ${prefersReducedMotion ? "" : "testimonial-marquee-right"}`}
-            >
-              {track.map((t, i) => (
-                <TestimonialCard key={`${t.name}-${t.role}-b-${i}`} t={t} />
-              ))}
-            </div>
-          </div>
+          <MarqueeRow items={ROWS[0]} direction="left" animate={animate} />
+          <MarqueeRow items={ROWS[1]} direction="right" animate={animate} />
         </motion.div>
       </div>
     </section>

@@ -17,6 +17,7 @@ import Testimonials from "@/components/Testimonials";
 import HomeFaq from "@/components/HomeFaq";
 import Footer from "@/components/Footer";
 import ScrollToTop from "@/components/ScrollToTop";
+import { SECTION_IDS } from "@/lib/site";
 
 export default function HomeClient() {
   const [heroReady, setHeroReady] = useState(false);
@@ -47,7 +48,7 @@ export default function HomeClient() {
           <WhatYoullGain />
           <WeeklyLiveSessions />
           <section
-            id="gallery"
+            id={SECTION_IDS.gallery}
             className="relative min-h-screen bg-gradient-to-b from-[#f5f1eb] to-[#ede8e0] pt-16 pb-20 lg:pt-24 lg:pb-32 scroll-mt-24"
           >
             <div className="max-w-7xl mx-auto px-6 sm:px-8 md:px-12 lg:px-16 xl:px-20">
@@ -57,7 +58,7 @@ export default function HomeClient() {
                   href="/gallery"
                   className="inline-flex items-center justify-center px-8 py-3.5 rounded-full font-semibold bg-[#2d5a2d] text-[#faf8f5] hover:bg-[#1a3a1a] transition-colors duration-300 shadow-md hover:shadow-lg"
                 >
-                  See more
+                  See more class photos and videos
                 </Link>
               </div>
             </div>

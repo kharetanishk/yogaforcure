@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
-import { SITE_URL, STATIC_PAGES_UPDATED } from "@/lib/site";
+import { INSTRUCTOR, SITE_URL, STATIC_PAGES_UPDATED } from "@/lib/site";
 
 // Rebuilt at most every 5 minutes, and straight away when a post is saved
 // (see lib/blogRevalidation.ts).
@@ -28,6 +28,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly",
       priority: 1,
       images: [`${SITE_URL}/hero-section.webp`],
+    },
+    {
+      url: `${SITE_URL}/about`,
+      lastModified: STATIC_PAGES_UPDATED,
+      changeFrequency: "monthly",
+      priority: 0.8,
+      images: [`${SITE_URL}${INSTRUCTOR.image}`],
     },
     {
       url: `${SITE_URL}/blog`,

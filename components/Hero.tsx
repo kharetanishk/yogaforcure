@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import ResponsiveHeroImage from "@/components/ResponsiveHeroImage";
 import { Leaf } from "lucide-react";
 import { getWhatsAppUrl } from "@/lib/whatsapp";
 
@@ -16,15 +17,12 @@ export default function Hero({ onHeroReady }: HeroProps) {
   return (
     <div className="relative overflow-x-hidden lg:overflow-hidden bg-gradient-to-b from-[#faf8f5] via-white to-white lg:h-dvh lg:max-h-dvh">
       {/* Mobile background hero */}
-      <div
-        className="absolute inset-0 z-0 lg:hidden overflow-hidden"
-        aria-hidden
-      >
-        <Image
+      <div className="absolute inset-0 z-0 lg:hidden overflow-hidden">
+        <ResponsiveHeroImage
           src="/newPics/mobilehero.webp"
-          alt=""
+          alt="Woman practising cobra pose (Bhujangasana) on a yoga mat at home"
+          media="(max-width: 1023.98px)"
           fill
-          priority
           className="object-cover object-center"
           sizes="100vw"
         />
@@ -104,11 +102,11 @@ export default function Hero({ onHeroReady }: HeroProps) {
               <div className="absolute inset-0 bg-gradient-to-tr from-green-50/80 via-transparent to-transparent rounded-full blur-3xl opacity-75 pointer-events-none scale-90" />
 
               <div className="relative w-full h-full overflow-hidden">
-                <Image
+                <ResponsiveHeroImage
                   src="/newPics/nobgheroimage.webp"
-                  alt="Yoga instructor in practice — Yoga by Neha online classes"
+                  alt="Yoga teacher holding a yoga pose — live online classes with Yoga by Neha"
+                  media="(min-width: 1024px)"
                   fill
-                  priority
                   className="object-contain object-center scale-[1.10] xl:scale-[1.12]  origin-center drop-shadow-[0_16px_48px_rgba(0,0,0,0)]"
                   sizes="(min-width: 1536px) 800px, (min-width: 1280px) 720px, 640px"
                 />

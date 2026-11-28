@@ -8,11 +8,12 @@ import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
 import { getWhatsAppUrl } from "@/lib/whatsapp";
 import CallModal from "./CallModal";
+import { SECTION_IDS } from "@/lib/site";
 
 const navLinks = [
   { href: "/", label: "Home" },
   {
-    href: "#programs",
+    href: `#${SECTION_IDS.programs}`,
     label: "Programs",
     dropdown: [
       { href: "#live-group-sessions", label: "Online Group Live Sessions" },
@@ -21,9 +22,9 @@ const navLinks = [
       { href: "#one-on-one-sessions", label: "1-on-1 Personal Sessions" },
     ],
   },
-  { href: "#about", label: "About" },
-  { href: "#schedule", label: "Schedule" },
-  { href: "#gallery", label: "Gallery" },
+  { href: `#${SECTION_IDS.about}`, label: "About" },
+  { href: `#${SECTION_IDS.schedule}`, label: "Schedule" },
+  { href: `#${SECTION_IDS.gallery}`, label: "Gallery" },
   { href: "/blog", label: "Blog" },
 ];
 
@@ -84,19 +85,8 @@ export default function FloatingNavbar() {
     // Close dropdown if open
     setActiveDropdown(null);
 
-    // Map href to actual section ID
-    const hrefToIdMap: Record<string, string> = {
-      "#about": "why-learn-with-me",
-      "#schedule": "weekly-live-sessions",
-      "#live-group-sessions": "live-group-sessions",
-      "#youtube-membership": "youtube-membership",
-      "#corporate-wellness": "corporate-wellness",
-      "#one-on-one-sessions": "one-on-one-sessions",
-      "#gallery": "gallery",
-    };
-
-    // Get the target ID (use mapping if available, otherwise extract from href)
-    const targetId = hrefToIdMap[href] || href.replace("#", "");
+    // Every menu hash is the section's real id (see SECTION_IDS in lib/site.ts).
+    const targetId = href.replace("#", "");
 
     // If we're not on the home page, navigate to home page first with hash
     if (pathname !== "/") {

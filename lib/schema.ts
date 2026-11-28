@@ -19,6 +19,7 @@ import {
   SOCIAL_LINKS,
   WEEKLY_SESSIONS,
   WHATSAPP_NUMBER,
+  sectionHref,
 } from "@/lib/site";
 
 export type JsonLdNode = { "@type": string; [key: string]: unknown };
@@ -76,6 +77,22 @@ export function website(): JsonLdNode {
   };
 }
 
+/** Neha's About page. */
+export const ABOUT_PATH = "/about";
+
+/** The About page: a profile page whose main subject is Neha. */
+export function profilePage(): JsonLdNode {
+  return {
+    "@type": "ProfilePage",
+    "@id": `${SITE_URL}${ABOUT_PATH}#page`,
+    url: `${SITE_URL}${ABOUT_PATH}`,
+    name: `About ${INSTRUCTOR.name}`,
+    inLanguage: "en",
+    isPartOf: ref(WEBSITE_ID),
+    mainEntity: ref(PERSON_ID),
+  };
+}
+
 export function person(): JsonLdNode {
   return {
     "@type": "Person",
@@ -84,7 +101,7 @@ export function person(): JsonLdNode {
     jobTitle: INSTRUCTOR.jobTitle,
     description: INSTRUCTOR.description,
     image: abs(INSTRUCTOR.image),
-    url: `${SITE_URL}/`,
+    url: `${SITE_URL}${ABOUT_PATH}`,
     worksFor: ref(ORGANIZATION_ID),
     knowsAbout: INSTRUCTOR.knowsAbout,
     sameAs: SOCIAL_LINKS,
@@ -105,7 +122,7 @@ export function groupCourse(): JsonLdNode {
     "@id": COURSE_ID,
     name: GROUP_COURSE.name,
     description: GROUP_COURSE.description,
-    url: `${SITE_URL}/#weekly-live-sessions`,
+    url: `${SITE_URL}${sectionHref("schedule")}`,
     provider: ref(ORGANIZATION_ID),
     inLanguage: "en",
     availableLanguage: "English",

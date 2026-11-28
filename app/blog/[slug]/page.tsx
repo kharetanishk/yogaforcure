@@ -9,7 +9,8 @@ import { parseDoc } from "@/lib/blogBuilder";
 import { RSS_ALTERNATES, SITE_NAME, pageTitle, postDescription, postTitle } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
 import { extractFaq } from "@/lib/faq";
-import { blogPosting, breadcrumb, countWords, faqPage, graph } from "@/lib/schema";
+import { ABOUT_PATH, blogPosting, breadcrumb, countWords, faqPage, graph } from "@/lib/schema";
+import { INSTRUCTOR } from "@/lib/site";
 
 const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://yogaforcure.in";
 
@@ -66,6 +67,7 @@ export default async function BlogPostPage({ params }: Props) {
 
   const builder = parseDoc(blog.content)?.meta;
   const authorName = builder?.authorName.trim() || "Neha";
+  const authorIsNeha = authorName.toLowerCase() === INSTRUCTOR.name.toLowerCase();
 
   const url = `${baseUrl}/blog/${slug}`;
   // The FAQ is read from the post's own text, so it always matches what readers see.
@@ -122,7 +124,13 @@ export default async function BlogPostPage({ params }: Props) {
                 <div className="blog-av">{authorName[0].toUpperCase()}</div>
                 <div>
                   <div className="blog-av-name">
-                    {builder ? authorName : "Neha — Yoga For Cure"}
+                    {authorIsNeha ? (
+                      <Link href={ABOUT_PATH} rel="author" className="underline-offset-4 hover:underline">
+                        {builder ? authorName : "Neha — Yoga For Cure"}
+                      </Link>
+                    ) : (
+                      authorName
+                    )}
                   </div>
                   <div className="blog-av-role">
                     {builder

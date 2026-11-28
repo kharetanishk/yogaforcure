@@ -1,11 +1,12 @@
-import { HOME_FAQ } from "@/lib/site";
+import { HOME_FAQ, SECTION_IDS } from "@/lib/site";
+import { getWhatsAppUrl } from "@/lib/whatsapp";
 
 // The homepage FAQPage structured data reads the same HOME_FAQ list, so what
 // people see and what search engines read always match.
 export default function HomeFaq() {
   return (
     <section
-      id="faq"
+      id={SECTION_IDS.faq}
       aria-labelledby="faq-heading"
       className="relative w-full bg-[#f5f1eb] py-16 sm:py-20 lg:py-28 scroll-mt-24"
     >
@@ -31,9 +32,19 @@ export default function HomeFaq() {
                   +
                 </span>
               </summary>
-              <p className="px-5 pb-5 sm:px-6 sm:pb-6 text-sm sm:text-base leading-relaxed text-[#2d2d2d]">
-                {item.answer}
-              </p>
+              <div className="px-5 pb-5 sm:px-6 sm:pb-6 text-sm sm:text-base leading-relaxed text-[#2d2d2d]">
+                <p>{item.answer}</p>
+                {item.whatsapp && (
+                  <a
+                    href={getWhatsAppUrl()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-3 inline-flex items-center font-semibold text-[#2d5a2d] underline underline-offset-4 hover:text-[#1a3a1a]"
+                  >
+                    Message Neha on WhatsApp
+                  </a>
+                )}
+              </div>
             </details>
           ))}
         </div>

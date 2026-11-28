@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { getWhatsAppUrl } from "@/lib/whatsapp";
+import { SECTION_IDS, sectionHref } from "@/lib/site";
 
 const offerings = [
   {
@@ -70,8 +71,8 @@ export default function WhatWeOffer() {
 
   return (
     <section
-      id="what-we-offer"
-      className="relative w-full bg-[#f5f1eb] py-16 sm:py-20 md:py-24 lg:py-32"
+      id={SECTION_IDS.programs}
+      className="relative w-full bg-[#f5f1eb] py-16 sm:py-20 md:py-24 lg:py-32 scroll-mt-24"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 lg:px-16 xl:px-20">
         <header className="text-center mb-12 sm:mb-16 md:mb-20">
@@ -82,7 +83,7 @@ export default function WhatWeOffer() {
             Choose from live group classes, personalized one-on-one sessions, or
             self-paced online yoga programs — all taught in clear English.{" "}
             <Link
-              href="/#weekly-live-sessions"
+              href={sectionHref("schedule")}
               className="text-[#2d5a2d] hover:text-[#1a3a1a] font-medium no-underline"
             >
               View schedule

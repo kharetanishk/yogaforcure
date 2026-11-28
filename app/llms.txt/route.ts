@@ -15,6 +15,9 @@ import {
   SITE_URL,
   SOCIAL_LINKS,
   WEEKLY_SESSIONS,
+  CORPORATE_CLIENTS,
+  STUDENT_REGIONS,
+  sectionHref,
 } from "@/lib/site";
 import { getWhatsAppUrl } from "@/lib/whatsapp";
 
@@ -59,9 +62,9 @@ export async function GET() {
     "",
     "## Programs",
     "",
-    `- [${GROUP_COURSE.name}](${SITE_URL}/#what-we-offer): live group classes three days a week, open to all levels from complete beginners.`,
-    `- [Weekly live sessions](${SITE_URL}/#weekly-live-sessions): ${timetable}; ${CLASS_TIMES_TEXT}.`,
-    `- [Common questions](${SITE_URL}/#faq): how to start, equipment, beginners, class times, joining from outside India.`,
+    `- [${GROUP_COURSE.name}](${SITE_URL}${sectionHref("programs")}): live group classes three days a week, open to all levels from complete beginners.`,
+    `- [Weekly live sessions](${SITE_URL}${sectionHref("schedule")}): ${timetable}; ${CLASS_TIMES_TEXT}.`,
+    `- [Common questions](${SITE_URL}${sectionHref("faq")}): live classes, language, time zones, beginners, health goals, equipment, price, 1-on-1 and corporate sessions, trial classes.`,
     `- [Class photos and videos](${SITE_URL}/gallery): moments from the live classes.`,
     "",
     "## Key guides",
@@ -71,7 +74,7 @@ export async function GET() {
     "",
     "## About",
     "",
-    `- [Why learn with ${INSTRUCTOR.name}](${SITE_URL}/#why-learn-with-me): ${INSTRUCTOR.description}`,
+    `- [About ${INSTRUCTOR.name}](${SITE_URL}/about): ${INSTRUCTOR.description} Students from ${STUDENT_REGIONS.join(", ")}; corporate sessions for ${CORPORATE_CLIENTS.join(", ")}.`,
     `- [Contact on WhatsApp](${getWhatsAppUrl()}): questions and bookings.`,
     ...SOCIAL_LINKS.map((url) => `- [${url.includes("youtube") ? "YouTube" : "Instagram"}](${url})`),
     "",

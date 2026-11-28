@@ -17,7 +17,8 @@ export const WHATSAPP_NUMBER = "+918310764597";
 export const INSTRUCTOR = {
   name: "Neha",
   jobTitle: "Yoga Teacher",
-  image: "/instructor.webp",
+  // A real photo of Neha (the old /instructor.webp portrait looked AI-generated).
+  image: "/gallery_yoga/neha_2.jpeg",
   description:
     "Indian yoga teacher with over 10 years of experience, teaching live online yoga classes in English for strength, flexibility and wellbeing.",
   knowsAbout: [
@@ -65,7 +66,7 @@ export const CLASS_TIMES_TEXT = `${CLASS_TIMES.map((t) => t.label).join(" and ")
 // Plan prices appear in the Course structured data and in /llms.txt, by the
 // owner's choice (the pricing section was removed from the page on 2026-11-08).
 export const PLANS = [
-  { name: "Monthly Plan", price: 1500 },
+  { name: "Monthly Plan", price: 2000 },
   { name: "3 Months Plan", price: 3000 },
   { name: "6 Months Plan", price: 5500 },
   { name: "1 Year Plan", price: 10000 },
@@ -109,29 +110,117 @@ export const AI_FEATURED_SLUGS: string[] = [
  */
 export const INDEXNOW_KEY = "8e01528e6dc1e9118ba7d04e9efc95e5";
 
-/** Shown on the homepage and used for its FAQPage data. */
-export const HOME_FAQ: { question: string; answer: string }[] = [
+/**
+ * One id per homepage section. The menu, footer, llms.txt and structured data
+ * all link to these, so every link lands on a real section.
+ */
+export const SECTION_IDS = {
+  programs: "programs",
+  about: "about",
+  schedule: "schedule",
+  gallery: "gallery",
+  reviews: "reviews",
+  faq: "faq",
+} as const;
+
+/** "/#schedule" style link to a homepage section. */
+export const sectionHref = (key: keyof typeof SECTION_IDS) => `/#${SECTION_IDS[key]}`;
+
+/**
+ * Old section ids that other sites, search results or bookmarks may still
+ * link to. The homepage scrolls them to the new section.
+ */
+export const LEGACY_SECTION_IDS: Record<string, string> = {
+  "why-learn-with-me": SECTION_IDS.about,
+  "what-we-offer": SECTION_IDS.programs,
+  "weekly-live-sessions": SECTION_IDS.schedule,
+};
+
+/** Confirmed by the site owner on 2026-11-28. */
+export const SOCIAL_STATS = [
+  { platform: "Instagram", count: 15200, url: "https://www.instagram.com/yoga_for_cure/" },
+  { platform: "YouTube", count: 332000, url: "https://www.youtube.com/@yogaforcurevideos" },
+  { platform: "Students", count: 3200 },
+] as const;
+
+export const STUDENT_COUNT = 3200;
+
+/** Where students join from, confirmed by the site owner on 2026-11-28. */
+export const STUDENT_REGIONS = ["India", "the UK", "Singapore", "Southeast Asia", "Korea"];
+
+/** Organisations Neha has taught; the owner approved naming them on 2026-11-28. */
+export const CORPORATE_CLIENTS = ["Logitech", "Delta Electronics", "Indian Army units"];
+
+const MONTHLY_PRICE = PLANS[0].price.toLocaleString("en-IN");
+
+export type HomeFaqItem = {
+  question: string;
+  /** Plain text: shown on the page and used as-is in the FAQPage data. */
+  answer: string;
+  /** Adds a "Message Neha on WhatsApp" link under the answer on the page. */
+  whatsapp?: boolean;
+};
+
+/**
+ * Shown on the homepage and used for its FAQPage data. Each answer starts
+ * with a direct answer of 30 words or fewer. Approved by the owner 2026-11-28.
+ */
+export const HOME_FAQ: HomeFaqItem[] = [
   {
-    question: "How do I start online yoga classes with Neha?",
-    answer: `Choose a plan that suits you (Monthly, 3 Months, 6 Months or 1 Year) and message us on WhatsApp. You'll get a link to join the live sessions every Monday, Wednesday and Friday, ${CLASS_TIMES_TEXT}.`,
-  },
-  {
-    question: "What equipment do I need for online yoga at home?",
+    question: "Are the classes live or recorded?",
     answer:
-      "All you need is a yoga mat, comfortable clothing and a device with a stable internet connection. No special equipment is needed to start.",
+      "Live. Neha teaches every group class in real time online, three days a week: Monday, Wednesday and Friday. You get a link to join on WhatsApp after you sign up.",
   },
   {
-    question: "Are these yoga classes suitable for beginners?",
+    question: "What language are classes taught in?",
     answer:
-      "Yes. Neha's classes welcome all levels, from complete beginners to experienced practitioners. Each session allows modifications so everyone can take part comfortably.",
+      "English. Neha teaches in clear, simple English, so students from any country can follow every instruction and understand why each movement matters.",
   },
   {
-    question: "How often are the live yoga classes held?",
-    answer: `Live group sessions run three days a week: Monday (Strength & Power Yoga), Wednesday (Flexibility & Balance Yoga) and Friday (Core Activation & Flow). Each day has two batches, ${CLASS_TIMES_TEXT}.`,
-  },
-  {
-    question: "Can I join the yoga classes from outside India?",
+    question: "Which time zones can join?",
     answer:
-      "Yes. Classes are taught online in English and are open to students worldwide. Over 3,200 students from across the globe have already joined.",
+      "Students join from India, the UK, Singapore, Southeast Asia and Korea. There are two daily batches, 7–8 AM and 7–8 PM IST: UK 1:30–2:30 AM and 1:30–2:30 PM (one hour later in summer); Singapore, Malaysia and the Philippines 9:30–10:30 AM and 9:30–10:30 PM; Thailand, Vietnam and Jakarta 8:30–9:30 AM and 8:30–9:30 PM; Korea 10:30–11:30 AM and 10:30–11:30 PM.",
   },
+  {
+    question: "I'm a complete beginner. Is this for me?",
+    answer:
+      "Yes. The classes welcome complete beginners as well as experienced students. Neha offers easier versions of each pose, so you can start where you are and build up safely.",
+  },
+  {
+    question: "Can yoga help with PCOD/PCOS, back pain or stress?",
+    answer:
+      "Yoga can help many people manage PCOD/PCOS symptoms, back pain from sitting and everyday stress, alongside their doctor's advice. Neha has written detailed guides on each of these on the blog. Tell her your concerns on WhatsApp before you join.",
+    whatsapp: true,
+  },
+  {
+    question: "What do I need at home to start?",
+    answer:
+      "Just a yoga mat, comfortable clothes and a phone or laptop with a stable internet connection. No other equipment is needed.",
+  },
+  {
+    question: "How much do classes cost and how do I pay?",
+    answer: `Group classes cost ₹${MONTHLY_PRICE} per month. To join, message Neha on WhatsApp and she'll share the payment details and your class link.`,
+    whatsapp: true,
+  },
+  {
+    question: "Do you offer 1-on-1 or corporate sessions?",
+    answer:
+      "Yes. Neha offers personal 1-on-1 sessions and corporate wellness sessions for teams. Message her on WhatsApp to discuss your goals, timings and pricing.",
+    whatsapp: true,
+  },
+  {
+    question: "How do I book a trial class?",
+    answer:
+      "Message Neha on WhatsApp to ask about a trial class. She'll answer your questions and help you choose the right batch.",
+    whatsapp: true,
+  },
+];
+
+/** How Neha teaches, in her words. Shown on the homepage and the About page. */
+export const TEACHING_APPROACH = [
+  "I carefully observe your posture and movement during live online yoga classes",
+  "I understand different body types, limitations, and pain patterns",
+  "I guide with experience — not random instructions or unsafe pushing",
+  "I teach yoga in fluent English, so every instruction feels clear and confident",
+  "I stay personally involved until you feel real strength, flexibility, and relief",
 ];

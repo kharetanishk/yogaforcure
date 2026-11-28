@@ -234,7 +234,7 @@ export default function ClientReviewReels() {
                   className="w-full h-full object-cover"
                   loop
                   playsInline
-                  preload="auto"
+                  preload="none"
                   onLoadedMetadata={(e) => {
                     const videoEl = e.currentTarget;
                     videoEl.muted = mutedStates[video.id] ?? true;
