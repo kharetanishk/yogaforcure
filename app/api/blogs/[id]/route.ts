@@ -143,7 +143,7 @@ export async function PUT(request: Request, context: RouteContext) {
       include: { images: { orderBy: { order: "asc" } } },
     });
 
-    revalidateBlogPaths(blog.slug);
+    revalidateBlogPaths(blog.slug, { public: existing.published || blog.published });
     return NextResponse.json(blog);
   } catch (error) {
     console.error("Update blog error:", error);
@@ -190,7 +190,7 @@ export async function PATCH(request: Request, context: RouteContext) {
       data: { published: Boolean(published) },
     });
 
-    revalidateBlogPaths(blog.slug);
+    revalidateBlogPaths(blog.slug, { public: existing.published || blog.published });
     return NextResponse.json(blog);
   } catch (error) {
     console.error("Toggle publish error:", error);
@@ -223,6 +223,6 @@ export async function DELETE(_request: Request, context: RouteContext) {
   }
 
   await prisma.blog.delete({ where: { id } });
-  revalidateBlogPaths(blog.slug);
+  revalidateBlogPaths(blog.slug, { public: blog.published });
   return NextResponse.json({ success: true });
 }

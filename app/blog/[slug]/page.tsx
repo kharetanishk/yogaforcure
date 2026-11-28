@@ -6,7 +6,7 @@ import Footer from "@/components/Footer";
 import BlogImageCollage from "@/components/blog/BlogImageCollage";
 import { prisma } from "@/lib/prisma";
 import { parseDoc } from "@/lib/blogBuilder";
-import { SITE_NAME, looksLikeSlug, pageDescription, pageTitle } from "@/lib/seo";
+import { RSS_ALTERNATES, SITE_NAME, pageTitle, postDescription, postTitle } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
 import { extractFaq } from "@/lib/faq";
 import { blogPosting, breadcrumb, countWords, faqPage, graph } from "@/lib/schema";
@@ -25,16 +25,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
   if (!blog) return { title: "Not found", robots: { index: false, follow: false } };
 
-  const stored = blog.metaTitle && !looksLikeSlug(blog.metaTitle) ? blog.metaTitle : blog.title;
-  const title = pageTitle(stored);
-  const description = pageDescription(blog.metaDescription || blog.excerpt);
+  const title = postTitle(blog);
+  const description = postDescription(blog);
   const cover = blog.images[0];
   const url = `${baseUrl}/blog/${slug}`;
 
   return {
     title,
     description,
-    alternates: { canonical: url },
+    alternates: { canonical: url, types: RSS_ALTERNATES },
     openGraph: {
       title: `${title} | ${SITE_NAME}`,
       description,
@@ -75,7 +74,7 @@ export default async function BlogPostPage({ params }: Props) {
     blogPosting({
       url,
       headline: pageTitle(blog.title),
-      description: pageDescription(blog.metaDescription || blog.excerpt),
+      description: postDescription(blog),
       images: blog.images.map((img) => img.url),
       datePublished: blog.createdAt,
       dateModified: blog.updatedAt,

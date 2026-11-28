@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import GalleryClient from "./GalleryClient";
+import { RSS_ALTERNATES } from "@/lib/seo";
 
 const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://yogaforcure.in";
 
@@ -10,7 +11,7 @@ const galleryDescription =
 export const metadata: Metadata = {
   title: galleryTitle,
   description: galleryDescription,
-  alternates: { canonical: baseUrl + "/gallery" },
+  alternates: { canonical: baseUrl + "/gallery", types: RSS_ALTERNATES },
   openGraph: {
     title: `${galleryTitle} | Yoga by Neha`,
     description: galleryDescription,

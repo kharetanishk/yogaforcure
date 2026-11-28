@@ -116,7 +116,7 @@ export async function POST(request: Request) {
       include: { images: true },
     });
 
-    revalidateBlogPaths(blog.slug);
+    revalidateBlogPaths(blog.slug, { public: blog.published });
     return NextResponse.json(blog, { status: 201 });
   } catch (error) {
     console.error("Create blog error:", error);

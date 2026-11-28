@@ -1,43 +1,54 @@
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
+import { SITE_URL, STATIC_PAGES_UPDATED } from "@/lib/site";
 
-const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://yogaforcure.in";
-
+// Rebuilt at most every 5 minutes, and straight away when a post is saved
+// (see lib/blogRevalidation.ts).
 export const revalidate = 300;
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // Only published posts. Redirected old slugs are not posts, so they never appear.
+  const blogs = await prisma.blog.findMany({
+    where: { published: true },
+    select: {
+      slug: true,
+      updatedAt: true,
+      images: { orderBy: { order: "asc" }, take: 1, select: { url: true } },
+    },
+    orderBy: { updatedAt: "desc" },
+  });
+
+  const latestPost = blogs[0]?.updatedAt;
+
   const staticPages: MetadataRoute.Sitemap = [
     {
-      url: baseUrl + "/",
-      lastModified: new Date(),
+      url: `${SITE_URL}/`,
+      lastModified: STATIC_PAGES_UPDATED,
       changeFrequency: "weekly",
       priority: 1,
+      images: [`${SITE_URL}/hero-section.webp`],
     },
     {
-      url: baseUrl + "/gallery",
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: baseUrl + "/blog",
-      lastModified: new Date(),
+      url: `${SITE_URL}/blog`,
+      lastModified: latestPost ?? STATIC_PAGES_UPDATED,
       changeFrequency: "weekly",
       priority: 0.9,
     },
+    {
+      url: `${SITE_URL}/gallery`,
+      lastModified: STATIC_PAGES_UPDATED,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
   ];
 
-  const blogs = await prisma.blog.findMany({
-    where: { published: true },
-    select: { slug: true, updatedAt: true },
-  });
-
   const blogPages: MetadataRoute.Sitemap = blogs.map((blog) => ({
-    url: `${baseUrl}/blog/${blog.slug}`,
+    url: `${SITE_URL}/blog/${blog.slug}`,
     lastModified: blog.updatedAt,
-    changeFrequency: "monthly" as const,
+    changeFrequency: "monthly",
     priority: 0.7,
+    ...(blog.images[0] && { images: [blog.images[0].url] }),
   }));
 
   return [...staticPages, ...blogPages];

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { SITE_NAME, SITE_URL } from "@/lib/seo";
+import { RSS_ALTERNATES, SITE_NAME, SITE_URL } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
 import { graph, organization, person, website } from "@/lib/schema";
 
@@ -26,6 +26,7 @@ export const metadata: Metadata = {
   title: { default: defaultTitle, template: `%s | ${SITE_NAME}` },
   description: defaultDescription,
   applicationName: SITE_NAME,
+  alternates: { types: RSS_ALTERNATES },
   robots: {
     index: true,
     follow: true,

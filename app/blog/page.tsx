@@ -5,7 +5,7 @@ import FloatingNavbar from "@/components/FloatingNavbar";
 import Footer from "@/components/Footer";
 import { prisma } from "@/lib/prisma";
 import JsonLd from "@/components/JsonLd";
-import { pageTitle } from "@/lib/seo";
+import { RSS_ALTERNATES, pageTitle } from "@/lib/seo";
 import { blogCollection, breadcrumb, graph } from "@/lib/schema";
 
 const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://yogaforcure.in";
@@ -20,7 +20,7 @@ const blogDescription =
 export const metadata: Metadata = {
   title: blogTitle,
   description: blogDescription,
-  alternates: { canonical: baseUrl + "/blog" },
+  alternates: { canonical: baseUrl + "/blog", types: RSS_ALTERNATES },
   openGraph: {
     title: `${blogTitle} | Yoga by Neha`,
     description: blogDescription,

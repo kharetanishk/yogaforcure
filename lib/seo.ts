@@ -25,6 +25,22 @@ export function looksLikeSlug(title: string): boolean {
   return /^[a-z0-9]+(?:-[a-z0-9]+)+$/.test(title.trim());
 }
 
+/** The title a post shows everywhere: its SEO title when it has a real one, else its title. */
+export function postTitle(post: { title: string; metaTitle: string | null }): string {
+  const stored = post.metaTitle && !looksLikeSlug(post.metaTitle) ? post.metaTitle : post.title;
+  return pageTitle(stored);
+}
+
+/** A post's short summary: its SEO description, else its excerpt, cut to fit search results. */
+export function postDescription(post: { metaDescription: string | null; excerpt: string }): string {
+  return pageDescription(post.metaDescription || post.excerpt);
+}
+
+/** Feed link added to every page's <head>. Pages that set `alternates` must include it. */
+export const RSS_ALTERNATES = {
+  "application/rss+xml": [{ url: "/blog/rss.xml", title: "Yoga by Neha blog" }],
+};
+
 /**
  * A description that fits in search results. Text over the limit is cut at
  * the last whole word and ends with an ellipsis.

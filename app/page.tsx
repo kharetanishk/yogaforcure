@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import HomeClient from "@/components/HomeClient";
 import JsonLd from "@/components/JsonLd";
 import { HOME_FAQ } from "@/lib/site";
+import { RSS_ALTERNATES } from "@/lib/seo";
 import { faqPage, graph, groupCourse } from "@/lib/schema";
 
 const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://yogaforcure.in";
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
     "Learn with an experienced Indian yoga teacher online. Live classes in English for strength, flexibility, and lasting wellbeing. Join from anywhere.",
   alternates: {
     canonical: baseUrl + "/",
+    types: RSS_ALTERNATES,
   },
   openGraph: {
     title: "Yoga by Neha — Online Indian Yoga Teacher | Strength & Flexibility",

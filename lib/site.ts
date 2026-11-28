@@ -27,10 +27,13 @@ export const INSTRUCTOR = {
     "Pranayama",
     "Corporate wellness",
   ],
-  // TODO: add Neha's real certifications, e.g.
-  // { name: "200-hour Yoga Teacher Training", issuedBy: "Yoga Alliance" }.
-  // Leave empty until they are confirmed; nothing is published while it is empty.
-  credentials: [] as { name: string; issuedBy?: string }[],
+  // Confirmed by the site owner on 2026-11-28. Add only confirmed certifications.
+  credentials: [
+    {
+      name: "Yoga Teachers Training Certification",
+      issuedBy: "Swami Vivekananda Yoga Anusandhana Samsthana",
+    },
+  ] as { name: string; issuedBy?: string }[],
 };
 
 export type Weekday = "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday" | "Saturday" | "Sunday";
@@ -59,8 +62,8 @@ export const CLASS_TIMEZONE = "Asia/Kolkata";
 /** "7:00 – 8:00 AM and 7:00 – 8:00 PM IST" */
 export const CLASS_TIMES_TEXT = `${CLASS_TIMES.map((t) => t.label).join(" and ")} IST`;
 
-// Plan prices appear only in the Course structured data, by the owner's choice
-// (the pricing section was removed from the page on 2026-11-08).
+// Plan prices appear in the Course structured data and in /llms.txt, by the
+// owner's choice (the pricing section was removed from the page on 2026-11-08).
 export const PLANS = [
   { name: "Monthly Plan", price: 1500 },
   { name: "3 Months Plan", price: 3000 },
@@ -72,6 +75,39 @@ export const GROUP_COURSE = {
   name: "Online Group Yoga Classes with Neha",
   description: `Live online yoga group classes in English covering strength, flexibility, balance and core activation. Three days a week (Monday, Wednesday and Friday), ${CLASS_TIMES_TEXT}.`,
 };
+
+/**
+ * When the homepage or gallery content last changed. The sitemap shows it to
+ * crawlers, so update it when you change those pages.
+ */
+export const STATIC_PAGES_UPDATED = new Date("2026-11-28");
+
+/**
+ * The blog posts listed under "Key guides" in /llms.txt, in this order.
+ * Use the post's slug (the part after /blog/). A slug that isn't published is skipped.
+ */
+export const AI_FEATURED_SLUGS: string[] = [
+  "yoga-for-pcod-how-gentle-practice-restores-hormonal-balance",
+  "how-yoga-helps-with-pcos-pcod-and-period-problems-a-real-honest-guide",
+  "can-yoga-help-with-pcod-related-weight-gain",
+  "yoga-for-irregular-periods-practices-to-regulate-your-cycle",
+  "yoga-for-menstrual-cramps-and-period-pain-relief",
+  "yoga-for-menopause-easing-symptoms-naturally",
+  "yoga-during-pregnancy-what-is-safe-and-what-to-avoid",
+  "postnatal-yoga-india-sutkeri-recovery",
+  "yoga-for-new-mothers-gentle-postnatal-recovery",
+  "yoga-for-stress-relief-how-it-calms-the-nervous-system",
+  "yoga-for-lower-back-pain-from-sitting-all-day",
+  "yoga-thyroid-patients-gentle-daily-guide",
+  "yoga-for-beginners-a-gentle-30-day-starter-guide",
+  "are-online-yoga-classes-as-effective-as-in-person-classes",
+];
+
+/**
+ * IndexNow key. It is public by design: the same value is served at
+ * /<key>.txt (public/) so Bing and Yandex can check our pings are genuine.
+ */
+export const INDEXNOW_KEY = "8e01528e6dc1e9118ba7d04e9efc95e5";
 
 /** Shown on the homepage and used for its FAQPage data. */
 export const HOME_FAQ: { question: string; answer: string }[] = [
