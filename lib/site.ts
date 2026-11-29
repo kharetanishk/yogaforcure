@@ -157,7 +157,7 @@ export type HomeFaqItem = {
   question: string;
   /** Plain text: shown on the page and used as-is in the FAQPage data. */
   answer: string;
-  /** Adds a "Message Neha on WhatsApp" link under the answer on the page. */
+  /** Adds a "Contact me on WhatsApp" link under the answer on the page. */
   whatsapp?: boolean;
 };
 
@@ -199,19 +199,19 @@ export const HOME_FAQ: HomeFaqItem[] = [
   },
   {
     question: "How much do classes cost and how do I pay?",
-    answer: `Group classes cost ₹${MONTHLY_PRICE} per month. To join, message Neha on WhatsApp and she'll share the payment details and your class link.`,
+    answer: `Group classes cost ₹${MONTHLY_PRICE} per month. To join, you can contact me on WhatsApp and I'll share the payment details and your class link.`,
     whatsapp: true,
   },
   {
     question: "Do you offer 1-on-1 or corporate sessions?",
     answer:
-      "Yes. Neha offers personal 1-on-1 sessions and corporate wellness sessions for teams. Message her on WhatsApp to discuss your goals, timings and pricing.",
+      "Yes. I offer personal 1-on-1 sessions and corporate wellness sessions for teams. You can contact me on WhatsApp to discuss your goals, timings and pricing.",
     whatsapp: true,
   },
   {
     question: "How do I book a trial class?",
     answer:
-      "Message Neha on WhatsApp to ask about a trial class. She'll answer your questions and help you choose the right batch.",
+      "You can contact me on WhatsApp to ask about a trial class. I'll answer your questions and help you choose the right batch.",
     whatsapp: true,
   },
 ];

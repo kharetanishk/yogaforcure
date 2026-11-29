@@ -41,7 +41,7 @@ export default function HomeFaq() {
                     rel="noopener noreferrer"
                     className="mt-3 inline-flex items-center font-semibold text-[#2d5a2d] underline underline-offset-4 hover:text-[#1a3a1a]"
                   >
-                    Message Neha on WhatsApp
+                    Contact me on WhatsApp
                   </a>
                 )}
               </div>
