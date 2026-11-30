@@ -79,6 +79,12 @@ export type Country = {
   whatsappMessage: string;
   closingHeading: string;
   closingText: string;
+  /** Shown under the personalised group class price. */
+  personalisedDescription: string;
+  /** Shown under the regular group class price. */
+  groupDescription: string;
+  /** Shown under both prices: how the conversion works. */
+  priceNote: string;
   published: boolean;
 };
 
@@ -93,6 +99,13 @@ export const DEFAULT_COPY = {
     "A yoga mat, enough floor space to lie down with your arms out, and a laptop or phone with a camera.",
   closingHeading: "Try a class this week",
   closingText: "Pick the morning or evening batch and join from home.",
+  // The two class types and the conversion note: the owner's pricing text, 2026-11-30.
+  personalisedDescription:
+    "Designed for small groups who want customised guidance, individual attention and a structured program tailored to their goals. Each session is adapted to the participants' fitness levels, health conditions and wellness objectives.",
+  groupDescription:
+    "A standard curriculum for anyone who wants a complete and engaging group class, with high-quality instruction and support.",
+  priceNote:
+    `Prices are set in Indian rupees (₹${INTERNATIONAL_PRICES_INR.personalised.toLocaleString("en-IN")} and ₹${INTERNATIONAL_PRICES_INR.group.toLocaleString("en-IN")} a month per student) and charged in your local currency at the exchange rate on the day you pay, so the final amount may vary slightly with currency rates, international transaction fees and payment platform charges.`,
 };
 
 /** The international INR prices converted into the page's currency and rounded. */
@@ -169,6 +182,7 @@ export const STARTER_COUNTRIES: Country[] = [
     hreflang: "en-SG",
     timeZones: [{ zone: "Asia/Singapore", label: "Singapore" }],
     currency: "SGD",
+    paymentMethod: "online through Razorpay, in Singapore dollars",
     currencySymbol: "S$",
     inrPerUnit: 71.6,
     roundTo: 1,
@@ -218,6 +232,7 @@ export const STARTER_COUNTRIES: Country[] = [
     hreflang: "en-ID",
     timeZones: [{ zone: "Asia/Jakarta", label: "Jakarta" }],
     currency: "IDR",
+    paymentMethod: "online through Razorpay, in Indonesian rupiah",
     currencySymbol: "Rp ",
     inrPerUnit: 1 / 199,
     roundTo: 10_000,
@@ -228,6 +243,7 @@ export const STARTER_COUNTRIES: Country[] = [
     hreflang: "en-VN",
     timeZones: [{ zone: "Asia/Ho_Chi_Minh", label: "Ho Chi Minh City and Hanoi" }],
     currency: "VND",
+    paymentMethod: "online through Razorpay, in Vietnamese dong",
     currencySymbol: "₫",
     inrPerUnit: 1 / 277,
     roundTo: 10_000,
@@ -241,6 +257,7 @@ export const STARTER_COUNTRIES: Country[] = [
       { zone: "America/Los_Angeles", label: "Los Angeles (Pacific)" },
     ],
     currency: "USD",
+    paymentMethod: "online through Razorpay, in US dollars",
     currencySymbol: "US$",
     inrPerUnit: 93.0,
     roundTo: 1,
@@ -251,6 +268,7 @@ export const STARTER_COUNTRIES: Country[] = [
     hreflang: "en-GB",
     timeZones: [{ zone: "Europe/London", label: "London" }],
     currency: "GBP",
+    paymentMethod: "online through Razorpay, in British pounds",
     currencySymbol: "£",
     inrPerUnit: 121.4,
     roundTo: 1,
@@ -308,6 +326,9 @@ export function normalizeCountry(input: unknown): Country {
     }),
     missedClassPolicy: str(d.missedClassPolicy),
     whatsappMessage: str(d.whatsappMessage),
+    personalisedDescription: str(d.personalisedDescription, blank.personalisedDescription),
+    groupDescription: str(d.groupDescription, blank.groupDescription),
+    priceNote: str(d.priceNote, blank.priceNote),
     closingHeading: str(d.closingHeading, blank.closingHeading),
     closingText: str(d.closingText, blank.closingText),
     published: d.published === true,

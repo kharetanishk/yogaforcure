@@ -115,7 +115,8 @@ const tests: Record<string, () => void> = {
     assert.deepEqual(missingFields(sg), ["At least one testimonial"]);
     assert.equal(isPublishable({ ...sg, published: true }), false);
     const answers = faqFor(sg);
-    assert.equal(answers[4].answer, "Online through Razorpay.");
+    assert.equal(answers[4].answer, "Online through Razorpay, in Singapore dollars.");
+    assert.ok(sg.priceNote.includes("₹10,000 and ₹7,500 a month per student"));
     assert.equal(answers[5].answer, "Neha sends you a video of basic exercises to practise at home.");
     assert.ok(STARTER_COUNTRIES.every((c) => c.platform === "Zoom" && c.paymentMethod && c.missedClassPolicy));
   },

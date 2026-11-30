@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { INSTRUCTOR, sectionHref } from "@/lib/site";
-import { type Country, faqFor, formatPrice } from "@/lib/countries";
+import { INTERNATIONAL_PRICES_INR, type Country, faqFor, formatPrice } from "@/lib/countries";
 import { type ZoneSchedule, countrySchedules } from "@/lib/countryPages";
 import { formatTimeRange } from "@/lib/timezones";
 import { getWhatsAppUrl } from "@/lib/whatsapp";
@@ -175,22 +175,40 @@ export default function CountryPageView({ country, banner }: { country: Country;
             <h2 id="price-heading" className={h2Class}>
               Price
             </h2>
-            <ul className="mt-5 space-y-3">
-              <li className="flex items-start gap-3 text-lg leading-relaxed">
+            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              {[
+                {
+                  name: "Personalised group classes",
+                  amount: price.personalised,
+                  inr: INTERNATIONAL_PRICES_INR.personalised,
+                  description: country.personalisedDescription,
+                },
+                {
+                  name: "Regular group classes",
+                  amount: price.group,
+                  inr: INTERNATIONAL_PRICES_INR.group,
+                  description: country.groupDescription,
+                },
+              ].map((plan) => (
+                <div key={plan.name} className="rounded-2xl bg-white p-6 shadow-md ring-1 ring-[#ede8e0]">
+                  <h3 className="text-lg font-semibold text-[#1a3a1a]">{plan.name}</h3>
+                  <p className="mt-2">
+                    <span className="text-sm text-[#2d2d2d]/70">about </span>
+                    <strong className="text-2xl font-bold text-[#1a3a1a]">{formatPrice(plan.amount, country.currencySymbol)}</strong>
+                    <span className="text-sm text-[#2d2d2d]/70"> a month per student</span>
+                  </p>
+                  <p className="text-sm text-[#2d2d2d]/70">₹{plan.inr.toLocaleString("en-IN")} in Indian rupees</p>
+                  {plan.description.trim() && <p className="mt-3 text-base leading-relaxed">{plan.description}</p>}
+                </div>
+              ))}
+            </div>
+            {country.paymentMethod.trim() && (
+              <p className="mt-5 flex items-start gap-3 text-lg leading-relaxed">
                 <Check className="mt-1 w-5 h-5 shrink-0 text-[#2d5a2d]" strokeWidth={2.5} aria-hidden />
-                <span>
-                  <strong className="font-semibold text-[#1a3a1a]">{formatPrice(price.group, country.currencySymbol)} a month</strong> for
-                  the group classes{country.paymentMethod.trim() ? `, paid ${country.paymentMethod.trim()}` : ""}.
-                </span>
-              </li>
-              <li className="flex items-start gap-3 text-lg leading-relaxed">
-                <Check className="mt-1 w-5 h-5 shrink-0 text-[#2d5a2d]" strokeWidth={2.5} aria-hidden />
-                <span>
-                  <strong className="font-semibold text-[#1a3a1a]">{formatPrice(price.personalised, country.currencySymbol)} a month</strong>{" "}
-                  for personalised group classes.
-                </span>
-              </li>
-            </ul>
+                <span>Paid {country.paymentMethod.trim()}.</span>
+              </p>
+            )}
+            {country.priceNote.trim() && <p className="mt-3 text-sm leading-relaxed text-[#2d2d2d]/80">{country.priceNote}</p>}
             <p className="mt-4 text-lg leading-relaxed">
               For one-to-one sessions at a time that suits you, message {INSTRUCTOR.name} for times and the price.
             </p>

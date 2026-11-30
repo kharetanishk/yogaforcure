@@ -45,7 +45,7 @@ export function countryLlmsLines(live: Country[]): string[] {
     "## Classes by country",
     "",
     ...live.map((c) => {
-      const price = c.price ? `; ${formatPrice(c.price.group, c.currencySymbol)} a month` : "";
+      const price = c.price ? `; from about ${formatPrice(c.price.group, c.currencySymbol)} a month per student` : "";
       return `- [Online yoga classes in ${c.name}](${countryUrl(c)}): class times in local time${price}.`;
     }),
     "",

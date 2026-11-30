@@ -383,8 +383,17 @@ export default function CountryEditor({ id, initial }: { id?: string; initial?: 
                 <input className={inputCls} inputMode="numeric" value={country.price?.personalised || ""} onChange={(e) => setPrice("personalised", e.target.value)} />
               </Field>
             </div>
-            <Field label="How they pay" hint='Reads after "paid", e.g. "by card in Australian dollars". Also answers a linked FAQ.'>
+            <Field label="How they pay" hint='Reads after "Paid", e.g. "online through Razorpay, in Australian dollars". Also answers a linked FAQ.'>
               <input className={inputCls} value={country.paymentMethod} onChange={(e) => set("paymentMethod", e.target.value)} />
+            </Field>
+            <Field label="About personalised group classes">
+              <textarea rows={4} className={`${inputCls} resize-y`} value={country.personalisedDescription} onChange={(e) => set("personalisedDescription", e.target.value)} />
+            </Field>
+            <Field label="About regular group classes">
+              <textarea rows={3} className={`${inputCls} resize-y`} value={country.groupDescription} onChange={(e) => set("groupDescription", e.target.value)} />
+            </Field>
+            <Field label="Note under the prices" hint="How the exchange rate works.">
+              <textarea rows={4} className={`${inputCls} resize-y`} value={country.priceNote} onChange={(e) => set("priceNote", e.target.value)} />
             </Field>
           </Section>
 

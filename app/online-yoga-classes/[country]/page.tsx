@@ -59,8 +59,8 @@ export default async function CountryPage({ params }: Props) {
       currency: country.currency,
       prices: country.price
         ? [
-            { name: "Live group classes (monthly)", price: country.price.group },
-            { name: "Personalised group classes (monthly)", price: country.price.personalised },
+            { name: "Regular group classes (monthly, per student)", price: country.price.group },
+            { name: "Personalised group classes (monthly, per student)", price: country.price.personalised },
           ]
         : [],
     }),
