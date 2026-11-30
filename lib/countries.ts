@@ -142,9 +142,17 @@ export function emptyCountry(): Country {
   };
 }
 
+/** How classes run for every country, confirmed by the site owner on 2026-11-30. */
+export const CLASS_FACTS = {
+  platform: "Zoom",
+  paymentMethod: "online through Razorpay",
+  missedClassPolicy: "Neha sends you a video of basic exercises to practise at home.",
+};
+
 // Exchange rates checked 2026-11-30 (mid-market, Wise and BookMyFOREX).
 const starter = (fields: Partial<Country> & Pick<Country, "slug" | "name" | "hreflang" | "timeZones" | "currency" | "currencySymbol" | "inrPerUnit" | "roundTo">): Country => ({
   ...emptyCountry(),
+  ...CLASS_FACTS,
   price: convertPrices(fields.inrPerUnit, fields.roundTo),
   ...fields,
 });
@@ -164,9 +172,6 @@ export const STARTER_COUNTRIES: Country[] = [
     currencySymbol: "S$",
     inrPerUnit: 71.6,
     roundTo: 1,
-    // The brief says "by card in Singapore dollars", but the site says payment
-    // details are shared on WhatsApp. Fill in once Neha confirms.
-    paymentMethod: "",
     titleTag: "Live online yoga classes in Singapore | Yoga by Neha",
     metaDescription:
       "Live yoga classes in English at 9:30 am and 9:30 pm Singapore time, every Monday, Wednesday and Friday. Taught by Neha, 10+ years of teaching.",

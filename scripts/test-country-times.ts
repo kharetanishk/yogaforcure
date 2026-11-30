@@ -111,13 +111,13 @@ const tests: Record<string, () => void> = {
   "the Singapore starter page is held back, naming what's missing": () => {
     const sg = starter("singapore");
     assert.equal(sg.published, false);
-    const missing = missingFields(sg);
-    for (const field of ["Payment method", "Platform (Zoom or Google Meet)", "Missed-class policy", "At least one testimonial"]) {
-      assert.ok(missing.includes(field), `expected ${field} in ${missing.join(", ")}`);
-    }
-    assert.ok(missing.some((m) => m.includes("What if I miss a class?")));
-    assert.ok(!missing.some((m) => m.startsWith("Quick answer")), "quick answer is 40 to 60 words");
+    // Zoom, Razorpay and the missed-class video were confirmed on 2026-11-30; only a real testimonial is left.
+    assert.deepEqual(missingFields(sg), ["At least one testimonial"]);
     assert.equal(isPublishable({ ...sg, published: true }), false);
+    const answers = faqFor(sg);
+    assert.equal(answers[4].answer, "Online through Razorpay.");
+    assert.equal(answers[5].answer, "Neha sends you a video of basic exercises to practise at home.");
+    assert.ok(STARTER_COUNTRIES.every((c) => c.platform === "Zoom" && c.paymentMethod && c.missedClassPolicy));
   },
   "no live page means nothing is listed anywhere": () => {
     assert.equal(countryHreflang([]), undefined);
