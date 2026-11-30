@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { INSTRUCTOR, sectionHref } from "@/lib/site";
-import { INTERNATIONAL_PRICES_INR, type Country, faqFor, formatPrice } from "@/lib/countries";
+import { INTERNATIONAL_PRICES_INR, type Country, faqFor, formatPrice, isCompleteTestimonial, sentenceName } from "@/lib/countries";
 import { type ZoneSchedule, countrySchedules } from "@/lib/countryPages";
 import { formatTimeRange } from "@/lib/timezones";
 import { getWhatsAppUrl } from "@/lib/whatsapp";
@@ -93,8 +93,9 @@ export default function CountryPageView({ country, banner }: { country: Country;
   const faq = visibleFaq(country);
   const schedules = countrySchedules(country);
   const price = country.price;
-  const name = country.name.trim() || "your country";
-  const testimonials = country.testimonials.filter((t) => t.text.trim());
+  const name = sentenceName(country) || "your country";
+  // Only testimonials that say who and where ("Name, City, Country") are shown.
+  const testimonials = country.testimonials.filter(isCompleteTestimonial);
 
   return (
     <main className="bg-[#faf8f5] text-[#2d2d2d]">
@@ -102,7 +103,7 @@ export default function CountryPageView({ country, banner }: { country: Country;
       <section className="bg-[#1a3a1a] pt-28 sm:pt-32 pb-16 sm:pb-20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center lg:text-left">
           {banner}
-          <p className="text-sm tracking-[0.2em] uppercase text-[#9caf88] font-medium">Live online yoga · {name}</p>
+          <p className="text-sm tracking-[0.2em] uppercase text-[#9caf88] font-medium">Live online yoga · {country.name.trim() || name}</p>
           <h1 className="mt-3 text-4xl sm:text-5xl lg:text-6xl font-semibold text-[#faf8f5] leading-tight">
             {country.h1.trim() || `Live online yoga classes in ${name}`}
           </h1>

@@ -6,7 +6,7 @@
 
 import type { MetadataRoute } from "next";
 import { CLASS_TIMES, HOME_FAQ, type HomeFaqItem, SITE_URL, STATIC_PAGES_UPDATED, WEEKLY_SESSIONS } from "@/lib/site";
-import { type Country, countryPath, formatPrice } from "@/lib/countries";
+import { type Country, countryPath, formatPrice, sentenceName } from "@/lib/countries";
 import {
   JANUARY_REFERENCE,
   JULY_REFERENCE,
@@ -46,7 +46,7 @@ export function countryLlmsLines(live: Country[]): string[] {
     "",
     ...live.map((c) => {
       const price = c.price ? `; from about ${formatPrice(c.price.group, c.currencySymbol)} a month per student` : "";
-      return `- [Online yoga classes in ${c.name}](${countryUrl(c)}): class times in local time${price}.`;
+      return `- [Online yoga classes in ${sentenceName(c)}](${countryUrl(c)}): class times in local time${price}.`;
     }),
     "",
   ];
@@ -61,8 +61,8 @@ export function abroadFaq(live: Country[]): HomeFaqItem[] {
   return [
     {
       question: "I'm joining from abroad. Where can I see times and prices for my country?",
-      answer: `Each country page shows the class times in your local time and the price in your currency. Pages are ready for ${listNames(live.map((c) => c.name))}.`,
-      links: live.map((c) => ({ href: countryPath(c), label: `Online yoga classes in ${c.name}` })),
+      answer: `Each country page shows the class times in your local time and the price in your currency. Pages are ready for ${listNames(live.map(sentenceName))}.`,
+      links: live.map((c) => ({ href: countryPath(c), label: `Online yoga classes in ${sentenceName(c)}` })),
     },
   ];
 }

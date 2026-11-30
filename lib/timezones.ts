@@ -108,3 +108,8 @@ export function dayShift(c: LocalClass): -1 | 0 | 1 {
   const diff = (WEEKDAYS.indexOf(c.weekday) - WEEKDAYS.indexOf(c.istDay) + 7) % 7;
   return diff === 0 ? 0 : diff === 1 ? 1 : -1;
 }
+
+/** Every IANA time zone this runtime knows, for the admin dropdown. */
+export function listTimeZones(): string[] {
+  return (Intl as unknown as { supportedValuesOf?: (key: string) => string[] }).supportedValuesOf?.("timeZone") ?? [];
+}

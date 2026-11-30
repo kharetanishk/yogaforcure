@@ -1,5 +1,6 @@
 import CountryEditor from "@/components/admin/CountryEditor";
+import { listTimeZones } from "@/lib/timezones";
 
 export default function NewCountryPage() {
-  return <CountryEditor />;
+  return <CountryEditor zones={listTimeZones()} />;
 }

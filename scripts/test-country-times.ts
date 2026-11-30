@@ -112,7 +112,7 @@ const tests: Record<string, () => void> = {
     const sg = starter("singapore");
     assert.equal(sg.published, false);
     // Zoom, Razorpay and the missed-class video were confirmed on 2026-11-30; only a real testimonial is left.
-    assert.deepEqual(missingFields(sg), ["At least one testimonial"]);
+    assert.deepEqual(missingFields(sg), ["At least one testimonial with name, city, country and text"]);
     assert.equal(isPublishable({ ...sg, published: true }), false);
     const answers = faqFor(sg);
     assert.equal(answers[4].answer, "Online through Razorpay, in Singapore dollars.");
@@ -129,7 +129,10 @@ const tests: Record<string, () => void> = {
   "placeholder brackets are caught anywhere in a page": () => {
     const fake = completeSingapore();
     fake.faq[0] = { ...fake.faq[0], answer: "[missed-class policy]" };
-    assert.ok(missingFields(fake).some((m) => m.startsWith('Placeholder text "["')));
+    assert.ok(missingFields(fake).includes("Placeholder text [missed-class policy] in faq 1 › answer"), missingFields(fake).join(" / "));
+    for (const text of ["S$[price] a month", "You join through [platform]"]) {
+      assert.ok(missingFields({ ...completeSingapore(), intro: text }).some((m) => m.startsWith("Placeholder text [")), text);
+    }
   },
   "a complete page goes live everywhere (test data only)": () => {
     const fake = completeSingapore();
@@ -144,6 +147,15 @@ const tests: Record<string, () => void> = {
     const at = faq.findIndex((f) => f.question.startsWith("I'm joining from abroad"));
     assert.equal(faq[at - 1].question, "Which time zones can join?");
     assert.equal(faq[at].links?.[0].href, "/online-yoga-classes/singapore");
+  },
+  "a testimonial only counts with name, city and country; the sentence name is used in text": () => {
+    const noPlace = { ...completeSingapore(), testimonials: [{ name: "Mei", city: "", country: "", text: "Lovely classes." }] };
+    assert.ok(missingFields(noPlace).includes("At least one testimonial with name, city, country and text"));
+    const uk = { ...completeSingapore(), slug: "uk", name: "United Kingdom", nameInSentence: "the UK", hreflang: "en-GB" };
+    assert.ok(countryLlmsLines([uk]).some((l) => l.includes("Online yoga classes in the UK")));
+    assert.ok(homeFaq([uk]).some((f) => f.answer.includes("Pages are ready for the UK")));
+    assert.equal(starter("usa").nameInSentence, "the USA");
+    assert.equal(starter("usa").timeZones.length, 2);
   },
   "stored data is read safely and keeps its defaults": () => {
     const sg = completeSingapore();

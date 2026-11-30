@@ -7,7 +7,7 @@ import JsonLd from "@/components/JsonLd";
 import { breadcrumb, countryService, faqPage, graph } from "@/lib/schema";
 import { RSS_ALTERNATES } from "@/lib/seo";
 import { SITE_NAME } from "@/lib/site";
-import { type Country, countryPath, isPublishable } from "@/lib/countries";
+import { type Country, countryPath, isPublishable, sentenceName } from "@/lib/countries";
 import { countryHreflang, countryUrl } from "@/lib/countryPages";
 import { getCountryBySlug, getLiveCountries } from "@/lib/countryStore";
 
@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const country = await findLiveCountry((await params).country);
   if (!country) return {};
   const url = countryUrl(country);
-  const title = country.titleTag || `Live online yoga classes in ${country.name} | ${SITE_NAME}`;
+  const title = country.titleTag || `Live online yoga classes in ${sentenceName(country)} | ${SITE_NAME}`;
   return {
     title: { absolute: title },
     description: country.metaDescription,
@@ -67,7 +67,7 @@ export default async function CountryPage({ params }: Props) {
     ...(faq.length > 0 ? [faqPage(faq, url)] : []),
     breadcrumb([
       { name: "Home", path: "/" },
-      { name: `Online yoga classes in ${country.name}`, path: countryPath(country) },
+      { name: `Online yoga classes in ${sentenceName(country)}`, path: countryPath(country) },
     ]),
   );
 

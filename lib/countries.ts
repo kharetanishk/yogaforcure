@@ -39,8 +39,10 @@ export type CountryFaq = {
 
 export type Country = {
   slug: string;
-  /** As used in sentences: "Class times in Singapore". */
+  /** The country's usual name, e.g. "United Kingdom". Used for Google (areaServed) and in the admin list. */
   name: string;
+  /** As it reads in a sentence: "the UK", "the USA", "Singapore". Used in headings and text; falls back to `name`. */
+  nameInSentence: string;
   /** e.g. "en-SG" */
   hreflang: string;
   timeZones: { zone: string; label: string }[];
@@ -129,6 +131,7 @@ export function emptyCountry(): Country {
   return {
     slug: "",
     name: "",
+    nameInSentence: "",
     hreflang: "",
     timeZones: [],
     currency: "",
@@ -179,6 +182,7 @@ export const STARTER_COUNTRIES: Country[] = [
   starter({
     slug: "singapore",
     name: "Singapore",
+    nameInSentence: "Singapore",
     hreflang: "en-SG",
     timeZones: [{ zone: "Asia/Singapore", label: "Singapore" }],
     currency: "SGD",
@@ -229,6 +233,7 @@ export const STARTER_COUNTRIES: Country[] = [
   starter({
     slug: "indonesia",
     name: "Indonesia",
+    nameInSentence: "Indonesia",
     hreflang: "en-ID",
     timeZones: [{ zone: "Asia/Jakarta", label: "Jakarta" }],
     currency: "IDR",
@@ -240,6 +245,7 @@ export const STARTER_COUNTRIES: Country[] = [
   starter({
     slug: "vietnam",
     name: "Vietnam",
+    nameInSentence: "Vietnam",
     hreflang: "en-VN",
     timeZones: [{ zone: "Asia/Ho_Chi_Minh", label: "Ho Chi Minh City and Hanoi" }],
     currency: "VND",
@@ -250,7 +256,8 @@ export const STARTER_COUNTRIES: Country[] = [
   }),
   starter({
     slug: "usa",
-    name: "USA",
+    name: "United States",
+    nameInSentence: "the USA",
     hreflang: "en-US",
     timeZones: [
       { zone: "America/New_York", label: "New York (Eastern)" },
@@ -264,7 +271,8 @@ export const STARTER_COUNTRIES: Country[] = [
   }),
   starter({
     slug: "uk",
-    name: "UK",
+    name: "United Kingdom",
+    nameInSentence: "the UK",
     hreflang: "en-GB",
     timeZones: [{ zone: "Europe/London", label: "London" }],
     currency: "GBP",
@@ -295,6 +303,7 @@ export function normalizeCountry(input: unknown): Country {
   return {
     slug: str(d.slug).trim().toLowerCase(),
     name: str(d.name),
+    nameInSentence: str(d.nameInSentence),
     hreflang: str(d.hreflang).trim(),
     timeZones: list(d.timeZones).map((z) => ({ zone: str(obj(z).zone).trim(), label: str(obj(z).label) })),
     currency: str(d.currency).trim().toUpperCase(),
@@ -413,8 +422,8 @@ export function missingFields(country: Country): string[] {
   const missing: string[] = [];
   const required: [keyof Country, string][] = [
     ["hreflang", "Language code (hreflang)"],
-    ["currency", "Currency code"],
-    ["currencySymbol", "Currency symbol"],
+    ["currency", "Currency (3-letter code, e.g. SGD)"],
+    ["currencySymbol", "Currency symbol (e.g. S$)"],
     ["paymentMethod", "Payment method"],
     ["platform", "Platform (Zoom or Google Meet)"],
     ["missedClassPolicy", "Missed-class policy"],
@@ -429,18 +438,15 @@ export function missingFields(country: Country): string[] {
   for (const [field, label] of required) {
     if (!String(country[field]).trim()) missing.push(label);
   }
-  if (!country.price || country.price.group <= 0 || country.price.personalised <= 0) missing.push("Prices");
-  if (country.timeZones.length === 0) missing.push("At least one time zone");
+  if (!country.price || country.price.group <= 0 || country.price.personalised <= 0) missing.push("Price (both monthly prices)");
+  if (country.timeZones.length === 0) missing.push("Time zone");
   if (country.quickAnswer.trim()) {
     const words = wordCount(country.quickAnswer);
     if (words < 40 || words > 60) missing.push(`Quick answer of 40–60 words (now ${words})`);
   }
-  if (country.testimonials.length === 0) missing.push("At least one testimonial");
-  country.testimonials.forEach((t, i) => {
-    for (const [field, label] of [["name", "name"], ["city", "city"], ["country", "country"], ["text", "text"]] as const) {
-      if (!t[field].trim()) missing.push(`Testimonial ${i + 1}: ${label}`);
-    }
-  });
+  if (!country.testimonials.some(isCompleteTestimonial)) {
+    missing.push("At least one testimonial with name, city, country and text");
+  }
   if (country.faq.length < 5 || country.faq.length > 8) {
     missing.push(`FAQ with 5–8 questions (now ${country.faq.length})`);
   }
@@ -449,9 +455,24 @@ export function missingFields(country: Country): string[] {
     else if (!item.answer.trim()) missing.push(`FAQ ${i + 1}: answer to "${item.question}"`);
   });
   for (const [path, text] of strings(country)) {
-    if (text.includes("[")) missing.push(`Placeholder text "[" in ${path}`);
+    // "[price]", "[platform]"… or a stray "[" left from one.
+    const placeholder = text.match(/\[[^\]]{0,40}\]?/);
+    if (placeholder) missing.push(`Placeholder text ${placeholder[0]} in ${path}`);
   }
   return missing;
+}
+
+/**
+ * A testimonial counts, and is shown on the page, only when it says who and
+ * where: "Name, City, Country" plus what they said.
+ */
+export function isCompleteTestimonial(t: CountryTestimonial): boolean {
+  return Boolean(t.name.trim() && t.city.trim() && t.country.trim() && t.text.trim());
+}
+
+/** The name as it reads in a sentence ("the UK"), falling back to the country name. */
+export function sentenceName(country: Pick<Country, "name" | "nameInSentence">): string {
+  return country.nameInSentence.trim() || country.name.trim();
 }
 
 /** True only when the page is marked published and nothing is missing. */

@@ -14,7 +14,8 @@ import {
   convertPrices,
   emptyCountry,
   formatPrice,
-  isValidTimeZone,
+  isCompleteTestimonial,
+  sentenceName,
   missingFields,
   saveProblems,
   wordCount,
@@ -31,8 +32,19 @@ const hintCls = "mt-1 text-[11px] leading-snug text-[#6b776b]";
 const cardCls = "bg-[#faf8f5] border border-[#ddd5c8] rounded-xl p-3.5 space-y-3";
 const smallBtn = "inline-flex items-center gap-1 text-xs font-semibold text-[#2d5a2d] hover:text-[#1a3a1a]";
 
-const TIME_ZONES: string[] =
-  (Intl as unknown as { supportedValuesOf?: (key: string) => string[] }).supportedValuesOf?.("timeZone") ?? [];
+/** IANA zones grouped by region ("America", "Asia"…) for the dropdown. */
+function groupZones(zones: string[]): [string, string[]][] {
+  return Object.entries(
+    zones.reduce<Record<string, string[]>>((groups, zone) => {
+      const region = zone.includes("/") ? zone.split("/")[0] : "Other";
+      (groups[region] ??= []).push(zone);
+      return groups;
+    }, {}),
+  );
+}
+
+/** "America/New_York" → "New York": a starting label for a newly chosen zone. */
+const zoneCity = (zone: string) => (zone.split("/").pop() ?? "").replace(/_/g, " ");
 
 const slugify = (text: string) =>
   text
@@ -99,7 +111,12 @@ function move<T>(items: T[], index: number, dir: -1 | 1): T[] {
 const SECTIONS = ["basics", "hero", "quick", "times", "students", "teacher", "price", "needs", "faq", "closing"] as const;
 type SectionKey = (typeof SECTIONS)[number];
 
-export default function CountryEditor({ id, initial }: { id?: string; initial?: Country }) {
+/**
+ * `zones` is the IANA time zone list, passed from the server (listTimeZones() in lib/timezones.ts) so
+ * the server and browser render the same dropdown.
+ */
+export default function CountryEditor({ id, initial, zones }: { id?: string; initial?: Country; zones: string[] }) {
+  const zoneGroups = useMemo(() => groupZones(zones), [zones]);
   const router = useRouter();
   const isEdit = Boolean(id);
   const [country, setCountry] = useState<Country>(initial ?? emptyCountry());
@@ -200,8 +217,11 @@ export default function CountryEditor({ id, initial }: { id?: string; initial?: 
         {/* ── Editor pane ── */}
         <div className="lg:h-[calc(100vh-210px)] lg:min-h-[560px] overflow-y-auto border-b lg:border-b-0 lg:border-r border-[#ddd5c8] p-4 space-y-6">
           <Section title="Country" open={open.basics} onToggle={() => toggle("basics")}>
-            <Field label="Country name" hint='As it reads in a sentence: "Class times in Singapore". e.g. Australia, UK, USA.'>
+            <Field label="Country name" hint="The usual name: United Kingdom, United States, Singapore. Tells Google which country the page serves.">
               <input className={inputCls} value={country.name} onChange={(e) => setName(e.target.value)} />
+            </Field>
+            <Field label="Name in a sentence" hint='How it reads in “Class times in …”: the UK, the USA, Singapore. Leave empty to use the country name.'>
+              <input className={inputCls} value={country.nameInSentence} onChange={(e) => set("nameInSentence", e.target.value)} placeholder={country.name} />
             </Field>
             <Field
               label="Web address"
@@ -226,11 +246,57 @@ export default function CountryEditor({ id, initial }: { id?: string; initial?: 
             <Field label="Language code (hreflang)" hint='"en-" plus the 2-letter country code: en-SG, en-AU, en-GB. Tells Google which country this page is for.'>
               <input className={inputCls} value={country.hreflang} onChange={(e) => set("hreflang", e.target.value.trim())} placeholder="en-AU" />
             </Field>
+
+            <div className="space-y-2">
+              <span className={labelCls}>Time zone (required)</span>
+              {country.timeZones.map((z, i) => (
+                <div key={i} className="rounded-lg border border-[#ede8e0] bg-white p-2.5 space-y-2">
+                  {country.timeZones.length > 1 && (
+                    <RowControls
+                      label="Time zone"
+                      index={i}
+                      count={country.timeZones.length}
+                      onMove={(dir) => set("timeZones", move(country.timeZones, i, dir))}
+                      onRemove={() => set("timeZones", country.timeZones.filter((_, j) => j !== i))}
+                    />
+                  )}
+                  <select
+                    className={inputCls}
+                    aria-label={`Time zone ${i + 1}`}
+                    value={z.zone}
+                    onChange={(e) => updateZone(i, { zone: e.target.value, ...(!z.label && { label: zoneCity(e.target.value) }) })}
+                  >
+                    <option value="">Choose a time zone…</option>
+                    {z.zone && !zones.includes(z.zone) && <option value={z.zone}>{z.zone}</option>}
+                    {zoneGroups.map(([region, regionZones]) => (
+                      <optgroup key={region} label={region}>
+                        {regionZones.map((zone) => (
+                          <option key={zone} value={zone}>
+                            {zone}
+                          </option>
+                        ))}
+                      </optgroup>
+                    ))}
+                  </select>
+                  <Field label="Name shown on the page">
+                    <input className={inputCls} value={z.label} onChange={(e) => updateZone(i, { label: e.target.value })} placeholder="New York (Eastern)" />
+                  </Field>
+                  {country.timeZones.length === 1 && (
+                    <button type="button" className="text-xs text-red-700 hover:underline" onClick={() => set("timeZones", [])}>
+                      Remove
+                    </button>
+                  )}
+                </div>
+              ))}
+              <button type="button" className={smallBtn} onClick={() => set("timeZones", [...country.timeZones, { zone: "", label: "" }])}>
+                <Plus className="w-3.5 h-3.5" /> {country.timeZones.length === 0 ? "Add time zone" : "Add another time zone (e.g. Los Angeles for the USA)"}
+              </button>
+            </div>
           </Section>
 
           <Section title="Top of the page" open={open.hero} onToggle={() => toggle("hero")}>
             <Field label="Page heading (H1)">
-              <textarea rows={2} className={`${inputCls} resize-y`} value={country.h1} onChange={(e) => set("h1", e.target.value)} placeholder={`Live online yoga classes in ${country.name || "…"}`} />
+              <textarea rows={2} className={`${inputCls} resize-y`} value={country.h1} onChange={(e) => set("h1", e.target.value)} placeholder={`Live online yoga classes in ${sentenceName(country) || "…"}`} />
             </Field>
             <Field label="Intro line">
               <textarea rows={3} className={`${inputCls} resize-y`} value={country.intro} onChange={(e) => set("intro", e.target.value)} />
@@ -252,33 +318,9 @@ export default function CountryEditor({ id, initial }: { id?: string; initial?: 
 
           <Section title="Class times" open={open.times} onToggle={() => toggle("times")}>
             <p className={hintCls}>
-              Times are worked out from the IST schedule. If a time zone changes its clocks, winter and summer times are shown side by side automatically.
+              The table is worked out from the IST schedule using the time zones in the Country section, including the weekday when it
+              changes and winter and summer times where the clocks change.
             </p>
-            <datalist id="time-zone-list">
-              {TIME_ZONES.map((zone) => (
-                <option key={zone} value={zone} />
-              ))}
-            </datalist>
-            {country.timeZones.map((z, i) => (
-              <div key={i} className="rounded-lg border border-[#ede8e0] bg-white p-2.5 space-y-2">
-                <RowControls
-                  label="Time zone"
-                  index={i}
-                  count={country.timeZones.length}
-                  onMove={(dir) => set("timeZones", move(country.timeZones, i, dir))}
-                  onRemove={() => set("timeZones", country.timeZones.filter((_, j) => j !== i))}
-                />
-                <Field label="Time zone" hint={z.zone && !isValidTimeZone(z.zone) ? "Pick a zone from the list, e.g. Australia/Sydney." : undefined}>
-                  <input className={inputCls} list="time-zone-list" value={z.zone} onChange={(e) => updateZone(i, { zone: e.target.value })} placeholder="Australia/Sydney" />
-                </Field>
-                <Field label="Name shown on the page">
-                  <input className={inputCls} value={z.label} onChange={(e) => updateZone(i, { label: e.target.value })} placeholder="Sydney" />
-                </Field>
-              </div>
-            ))}
-            <button type="button" className={smallBtn} onClick={() => set("timeZones", [...country.timeZones, { zone: "", label: "" }])}>
-              <Plus className="w-3.5 h-3.5" /> Add time zone
-            </button>
             <Field label="Note under the table">
               <textarea rows={3} className={`${inputCls} resize-y`} value={country.timesNote} onChange={(e) => set("timesNote", e.target.value)} />
             </Field>
@@ -311,6 +353,9 @@ export default function CountryEditor({ id, initial }: { id?: string; initial?: 
                 <Field label="Video link (optional)" hint="A direct https:// link to a video file (.mp4), 30–60 seconds.">
                   <input className={inputCls} value={t.video ?? ""} onChange={(e) => updateTestimonial(i, { video: e.target.value })} />
                 </Field>
+                {!isCompleteTestimonial(t) && (
+                  <p className="text-[11px] text-[#8a4d12]">Not shown on the page yet: fill in name, city, country and text.</p>
+                )}
               </div>
             ))}
             <button
@@ -320,7 +365,10 @@ export default function CountryEditor({ id, initial }: { id?: string; initial?: 
             >
               <Plus className="w-3.5 h-3.5" /> Add testimonial
             </button>
-            <p className={hintCls}>Only real students, with their permission. Never invent a testimonial.</p>
+            <p className={hintCls}>
+              Only real students, with their permission. Never invent a testimonial. A testimonial is shown (as “Name, City, Country”) and
+              counts for publishing only when name, city, country and text are all filled.
+            </p>
             <Field label="Line under the testimonials">
               <input className={inputCls} value={country.alsoJoinFrom} onChange={(e) => set("alsoJoinFrom", e.target.value)} />
             </Field>
