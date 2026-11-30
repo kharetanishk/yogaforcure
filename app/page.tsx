@@ -4,6 +4,7 @@ import JsonLd from "@/components/JsonLd";
 import { HOME_FAQ } from "@/lib/site";
 import { RSS_ALTERNATES } from "@/lib/seo";
 import { faqPage, graph, groupCourse } from "@/lib/schema";
+import { countryHreflang } from "@/lib/countryPages";
 
 const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://yogaforcure.in";
 
@@ -13,6 +14,8 @@ export const metadata: Metadata = {
     "Learn with an experienced Indian yoga teacher online. Live classes in English for strength, flexibility, and lasting wellbeing. Join from anywhere.",
   alternates: {
     canonical: baseUrl + "/",
+    // Links to the live country pages, and back from them. Empty until one is live.
+    languages: countryHreflang(),
     types: RSS_ALTERNATES,
   },
   openGraph: {

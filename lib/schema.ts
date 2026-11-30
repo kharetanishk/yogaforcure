@@ -153,6 +153,42 @@ export function groupCourse(): JsonLdNode {
   };
 }
 
+/**
+ * A country page's offer: the live group classes for students in that
+ * country, priced in local currency. The provider is the shared Organization
+ * (rendered by the layout, with Neha as founder).
+ */
+export function countryService(input: {
+  url: string;
+  countryName: string;
+  description: string;
+  currency: string;
+  prices: { name: string; price: number }[];
+}): JsonLdNode {
+  return {
+    "@type": "Service",
+    "@id": `${input.url}#service`,
+    name: `Live online yoga classes in ${input.countryName}`,
+    serviceType: "Online yoga classes",
+    description: input.description,
+    url: input.url,
+    provider: ref(ORGANIZATION_ID),
+    areaServed: { "@type": "Country", name: input.countryName },
+    availableChannel: { "@type": "ServiceChannel", serviceUrl: input.url, availableLanguage: "English" },
+    ...(input.currency &&
+      input.prices.length > 0 && {
+        offers: input.prices.map((p) => ({
+          "@type": "Offer",
+          name: p.name,
+          price: String(p.price),
+          priceCurrency: input.currency,
+          availability: "https://schema.org/InStock",
+          url: input.url,
+        })),
+      }),
+  };
+}
+
 export function breadcrumb(items: { name: string; path: string }[]): JsonLdNode {
   return {
     "@type": "BreadcrumbList",
