@@ -1,17 +1,19 @@
-/** Checks the time zone helper against the IST schedule. Run: npx tsx scripts/test-country-times.ts */
+/** Checks the time zone helper, prices and the country page publish gate. Run: npx tsx scripts/test-country-times.ts */
 import assert from "node:assert/strict";
 import { CLASS_TIMES, HOME_FAQ, WEEKLY_SESSIONS, usClassTimesText } from "../lib/site";
 import {
-  COUNTRIES,
   type Country,
+  STARTER_COUNTRIES,
+  convertPrices,
+  emptyCountry,
   faqFor,
   formatPrice,
   isPublishable,
-  localPrices,
   missingFields,
-  publishableCountries,
+  normalizeCountry,
+  saveProblems,
 } from "../lib/countries";
-import { countryHreflang, countryLlmsLines, countrySitemapEntries } from "../lib/countryPages";
+import { countryHreflang, countryLlmsLines, countrySchedules, countrySitemapEntries, homeFaq } from "../lib/countryPages";
 import {
   JANUARY_REFERENCE,
   JULY_REFERENCE,
@@ -20,9 +22,11 @@ import {
   observesDaylightSaving,
 } from "../lib/timezones";
 
-/** A complete, fake Singapore entry. Test data only: never copy these values into lib/countries.ts. */
+const starter = (slug: string) => STARTER_COUNTRIES.find((c) => c.slug === slug)!;
+
+/** A complete, fake Singapore page. Test data only: never save these values. */
 function completeSingapore(): Country {
-  const sg = COUNTRIES.find((c) => c.slug === "singapore")!;
+  const sg = starter("singapore");
   return {
     ...sg,
     faq: [...sg.faq],
@@ -34,7 +38,7 @@ function completeSingapore(): Country {
   };
 }
 
-type Expected ={ days: string; morning: string; evening: string; eveningDays?: string };
+type Expected = { days: string; morning: string; evening: string; eveningDays?: string };
 
 /** Local days and start–end for the 07:00 IST class and the 19:00 IST class. */
 function summary(zone: string, reference: Date) {
@@ -85,55 +89,79 @@ const tests: Record<string, () => void> = {
     expect("Europe/London", JANUARY_REFERENCE, { days: "Mon/Wed/Fri", morning: "01:30–02:30", evening: "13:30–14:30" }),
   "London, July": () =>
     expect("Europe/London", JULY_REFERENCE, { days: "Mon/Wed/Fri", morning: "02:30–03:30", evening: "14:30–15:30" }),
-  "daylight saving is detected": () => {
+  "daylight saving is detected and shown as a second column": () => {
     assert.equal(observesDaylightSaving("America/New_York"), true);
     assert.equal(observesDaylightSaving("Europe/London"), true);
     assert.equal(observesDaylightSaving("Asia/Singapore"), false);
-    assert.equal(observesDaylightSaving("Asia/Jakarta"), false);
+    assert.ok(countrySchedules(starter("usa")).every((s) => s.summer));
+    assert.ok(countrySchedules(starter("singapore")).every((s) => !s.summer));
   },
-  "prices are converted from the INR prices": () => {
-    assert.deepEqual(localPrices("SGD"), { group: 105, personalised: 140 });
-    assert.deepEqual(localPrices("USD"), { group: 81, personalised: 108 });
-    assert.deepEqual(localPrices("GBP"), { group: 62, personalised: 82 });
-    assert.deepEqual(localPrices("IDR"), { group: 1_490_000, personalised: 1_990_000 });
-    assert.deepEqual(localPrices("VND"), { group: 2_080_000, personalised: 2_770_000 });
-    assert.equal(formatPrice(105, "SGD"), "S$105");
+  "a half-typed time zone is skipped, not a crash": () => {
+    assert.deepEqual(countrySchedules({ ...emptyCountry(), timeZones: [{ zone: "Asia/Sing", label: "" }] }), []);
   },
-  "the committed Singapore entry is held back, naming what's missing": () => {
-    const sg = COUNTRIES.find((c) => c.slug === "singapore")!;
-    assert.equal(isPublishable(sg), false);
+  "starter prices are converted from the INR prices": () => {
+    assert.deepEqual(starter("singapore").price, { group: 105, personalised: 140 });
+    assert.deepEqual(starter("usa").price, { group: 81, personalised: 108 });
+    assert.deepEqual(starter("uk").price, { group: 62, personalised: 82 });
+    assert.deepEqual(starter("indonesia").price, { group: 1_490_000, personalised: 1_990_000 });
+    assert.deepEqual(starter("vietnam").price, { group: 2_080_000, personalised: 2_770_000 });
+    assert.equal(convertPrices(0, 1), null);
+    assert.equal(formatPrice(105, "S$"), "S$105");
+  },
+  "the Singapore starter page is held back, naming what's missing": () => {
+    const sg = starter("singapore");
+    assert.equal(sg.published, false);
     const missing = missingFields(sg);
-    for (const field of ["paymentMethod", "platform", "missedClassPolicy", "testimonials (at least one)"]) {
+    for (const field of ["Payment method", "Platform (Zoom or Google Meet)", "Missed-class policy", "At least one testimonial"]) {
       assert.ok(missing.includes(field), `expected ${field} in ${missing.join(", ")}`);
     }
     assert.ok(missing.some((m) => m.includes("What if I miss a class?")));
-    assert.ok(!missing.some((m) => m.startsWith("quickAnswer")), "quick answer is 40 to 60 words");
+    assert.ok(!missing.some((m) => m.startsWith("Quick answer")), "quick answer is 40 to 60 words");
+    assert.equal(isPublishable({ ...sg, published: true }), false);
   },
-  "no committed entry is live, so no country page leaks out": () => {
-    assert.deepEqual(publishableCountries(), []);
-    assert.equal(countryHreflang(), undefined);
-    assert.deepEqual(countrySitemapEntries(), []);
-    assert.deepEqual(countryLlmsLines(), []);
+  "no live page means nothing is listed anywhere": () => {
+    assert.equal(countryHreflang([]), undefined);
+    assert.deepEqual(countrySitemapEntries([]), []);
+    assert.deepEqual(countryLlmsLines([]), []);
+    assert.deepEqual(homeFaq([]), HOME_FAQ);
   },
-  "published: true with gaps stops the build and names the fields": () => {
-    const sg = COUNTRIES.find((c) => c.slug === "singapore")!;
-    assert.throws(() => publishableCountries([{ ...sg, published: true }]), /singapore: .*platform/);
-  },
-  "placeholder brackets are caught anywhere in an entry": () => {
+  "placeholder brackets are caught anywhere in a page": () => {
     const fake = completeSingapore();
     fake.faq[0] = { ...fake.faq[0], answer: "[missed-class policy]" };
-    assert.ok(missingFields(fake).some((m) => m.startsWith("faq[0].answer")));
+    assert.ok(missingFields(fake).some((m) => m.startsWith('Placeholder text "["')));
   },
-  "a complete entry goes live everywhere (test data only)": () => {
+  "a complete page goes live everywhere (test data only)": () => {
     const fake = completeSingapore();
     assert.deepEqual(missingFields(fake), []);
-    const live = publishableCountries([fake]);
-    assert.equal(live.length, 1);
+    assert.equal(isPublishable(fake), true);
     const url = "https://yogaforcure.in/online-yoga-classes/singapore";
-    assert.deepEqual(countryHreflang(live), { "en-SG": url, "x-default": "https://yogaforcure.in/" });
-    assert.equal(countrySitemapEntries(live)[0].url, url);
-    assert.ok(countryLlmsLines(live).some((l) => l.includes(url) && l.includes("S$105")));
+    assert.deepEqual(countryHreflang([fake]), { "en-SG": url, "x-default": "https://yogaforcure.in/" });
+    assert.equal(countrySitemapEntries([fake])[0].url, url);
+    assert.ok(countryLlmsLines([fake]).some((l) => l.includes(url) && l.includes("S$105")));
     assert.equal(faqFor(fake)[4].answer, "By card in Singapore dollars.");
+    const faq = homeFaq([fake]);
+    const at = faq.findIndex((f) => f.question.startsWith("I'm joining from abroad"));
+    assert.equal(faq[at - 1].question, "Which time zones can join?");
+    assert.equal(faq[at].links?.[0].href, "/online-yoga-classes/singapore");
+  },
+  "stored data is read safely and keeps its defaults": () => {
+    const sg = completeSingapore();
+    assert.deepEqual(normalizeCountry(JSON.parse(JSON.stringify(sg))), sg);
+    const old = normalizeCountry({ slug: "Peru", name: "Peru", price: { group: "x" }, faq: "nope" });
+    assert.equal(old.slug, "peru");
+    assert.equal(old.price, null);
+    assert.deepEqual(old.faq, []);
+    assert.ok(old.teacherBio.length > 0, "default bio filled in");
+  },
+  "bad addresses, zones, currencies and video links can't be saved": () => {
+    const base = { ...emptyCountry(), name: "Test" };
+    assert.ok(saveProblems({ ...base, slug: "New Zealand" }).some((p) => p.startsWith("Web address")));
+    assert.ok(saveProblems({ ...base, slug: "nz", timeZones: [{ zone: "Mars/Base", label: "" }] }).some((p) => p.startsWith("Time zone")));
+    assert.ok(saveProblems({ ...base, slug: "nz", currency: "XX" }).some((p) => p.startsWith("Currency")));
+    const badVideo = { name: "a", city: "b", country: "c", text: "d", video: "javascript:alert(1)" };
+    assert.ok(saveProblems({ ...base, slug: "nz", testimonials: [badVideo] }).some((p) => p.startsWith("Testimonial")));
+    const nz = { ...base, slug: "new-zealand", hreflang: "en-NZ", currency: "NZD", timeZones: [{ zone: "Pacific/Auckland", label: "Auckland" }] };
+    assert.deepEqual(saveProblems(nz), []);
   },
   "the homepage US line matches the approved wording": () => {
     assert.equal(
@@ -142,7 +170,6 @@ const tests: Record<string, () => void> = {
     );
     const answer = HOME_FAQ.find((f) => f.question === "Which time zones can join?")!.answer;
     assert.ok(answer.endsWith(usClassTimesText()));
-    assert.ok(!HOME_FAQ.some((f) => f.question.startsWith("I'm joining from abroad")), "hidden while no page is live");
   },
   "times are formatted for people": () => {
     assert.equal(formatTimeRange("09:30", "10:30"), "9:30–10:30 am");

@@ -17,9 +17,10 @@ import Testimonials from "@/components/Testimonials";
 import HomeFaq from "@/components/HomeFaq";
 import Footer from "@/components/Footer";
 import ScrollToTop from "@/components/ScrollToTop";
-import { SECTION_IDS } from "@/lib/site";
+import { SECTION_IDS, type HomeFaqItem } from "@/lib/site";
 
-export default function HomeClient() {
+/** `faq` comes from the server: HOME_FAQ plus the live country pages (lib/countryPages.ts). */
+export default function HomeClient({ faq }: { faq: HomeFaqItem[] }) {
   const [heroReady, setHeroReady] = useState(false);
   const [contentInteractive, setContentInteractive] = useState(false);
 
@@ -65,7 +66,7 @@ export default function HomeClient() {
           </section>
           <ClientReviewReels />
           <Testimonials />
-          <HomeFaq />
+          <HomeFaq items={faq} />
           <ClosingCTA />
 
           {/* Other sections temporarily hidden for video hero evaluation */}

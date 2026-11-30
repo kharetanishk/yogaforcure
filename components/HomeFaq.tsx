@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { HOME_FAQ, SECTION_IDS } from "@/lib/site";
+import { SECTION_IDS, type HomeFaqItem } from "@/lib/site";
 import { getWhatsAppUrl } from "@/lib/whatsapp";
 
-// The homepage FAQPage structured data reads the same HOME_FAQ list, so what
+// The homepage FAQPage structured data is built from the same list (app/page.tsx), so what
 // people see and what search engines read always match.
-export default function HomeFaq() {
+export default function HomeFaq({ items }: { items: HomeFaqItem[] }) {
   return (
     <section
       id={SECTION_IDS.faq}
@@ -19,7 +19,7 @@ export default function HomeFaq() {
           Frequently Asked Questions
         </h2>
         <div className="space-y-3">
-          {HOME_FAQ.map((item) => (
+          {items.map((item) => (
             <details
               key={item.question}
               className="group rounded-xl border border-[#ddd5c8] bg-[#faf8f5] shadow-sm open:shadow-md transition-shadow"
