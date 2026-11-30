@@ -1,6 +1,9 @@
 // Facts about the business, used by the visible pages and by the
 // structured data (JSON-LD), so the two always say the same thing.
 
+import { countryPath, publishableCountries } from "@/lib/countries";
+import { JANUARY_REFERENCE, convertClassTimes, dayShift, formatTimeRange } from "@/lib/timezones";
+
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://yogaforcure.in";
 export const SITE_NAME = "Yoga by Neha";
 export const SITE_ALT_NAME = "Yoga For Cure";
@@ -159,7 +162,40 @@ export type HomeFaqItem = {
   answer: string;
   /** Adds a "Contact me on WhatsApp" link under the answer on the page. */
   whatsapp?: boolean;
+  /** Links shown under the answer on the page. */
+  links?: { href: string; label: string }[];
 };
+
+/**
+ * The US line of the time zone answer, worked out from the IST schedule:
+ * "USA, New York: 8:30–9:30 PM the evening before, and 8:30–9:30 AM. ..."
+ */
+export function usClassTimesText(): string {
+  const describe = (zone: string) => {
+    const local = convertClassTimes(zone, JANUARY_REFERENCE, WEEKLY_SESSIONS, CLASS_TIMES);
+    return CLASS_TIMES.map((time) => {
+      const c = local.find((l) => l.ist.start === time.start)!;
+      // US times only ever fall on the evening before, never the morning before.
+      return `${formatTimeRange(c.start, c.end, { upper: true })}${dayShift(c) === -1 ? " the evening before" : ""}`;
+    }).join(", and ");
+  };
+  return `USA, New York: ${describe("America/New_York")}. Los Angeles: ${describe("America/Los_Angeles")}. Both are one hour later from mid-March to early November.`;
+}
+
+/** Live country pages, for the "joining from abroad" question. Hidden while there are none. */
+const liveCountries = publishableCountries();
+const listNames = (names: string[]) =>
+  names.length <= 1 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+const ABROAD_FAQ: HomeFaqItem[] =
+  liveCountries.length === 0
+    ? []
+    : [
+        {
+          question: "I'm joining from abroad. Where can I see times and prices for my country?",
+          answer: `Each country page shows the class times in your local time and the price in your currency. Pages are ready for ${listNames(liveCountries.map((c) => c.name))}.`,
+          links: liveCountries.map((c) => ({ href: countryPath(c), label: `Online yoga classes in ${c.name}` })),
+        },
+      ];
 
 /**
  * Shown on the homepage and used for its FAQPage data. Each answer starts
@@ -179,8 +215,10 @@ export const HOME_FAQ: HomeFaqItem[] = [
   {
     question: "Which time zones can join?",
     answer:
-      "Students join from India, the UK, Singapore, Southeast Asia and Korea. There are two daily batches, 7–8 AM and 7–8 PM IST: UK 1:30–2:30 AM and 1:30–2:30 PM (one hour later in summer); Singapore, Malaysia and the Philippines 9:30–10:30 AM and 9:30–10:30 PM; Thailand, Vietnam and Jakarta 8:30–9:30 AM and 8:30–9:30 PM; Korea 10:30–11:30 AM and 10:30–11:30 PM.",
+      "Students join from India, the UK, Singapore, Southeast Asia and Korea. There are two daily batches, 7–8 AM and 7–8 PM IST: UK 1:30–2:30 AM and 1:30–2:30 PM (one hour later in summer); Singapore, Malaysia and the Philippines 9:30–10:30 AM and 9:30–10:30 PM; Thailand, Vietnam and Jakarta 8:30–9:30 AM and 8:30–9:30 PM; Korea 10:30–11:30 AM and 10:30–11:30 PM. " +
+      usClassTimesText(),
   },
+  ...ABROAD_FAQ,
   {
     question: "I'm a complete beginner. Is this for me?",
     answer:

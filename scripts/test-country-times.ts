@@ -1,6 +1,6 @@
 /** Checks the time zone helper against the IST schedule. Run: npx tsx scripts/test-country-times.ts */
 import assert from "node:assert/strict";
-import { CLASS_TIMES, WEEKLY_SESSIONS } from "../lib/site";
+import { CLASS_TIMES, HOME_FAQ, WEEKLY_SESSIONS, usClassTimesText } from "../lib/site";
 import {
   COUNTRIES,
   type Country,
@@ -134,6 +134,15 @@ const tests: Record<string, () => void> = {
     assert.equal(countrySitemapEntries(live)[0].url, url);
     assert.ok(countryLlmsLines(live).some((l) => l.includes(url) && l.includes("S$105")));
     assert.equal(faqFor(fake)[4].answer, "By card in Singapore dollars.");
+  },
+  "the homepage US line matches the approved wording": () => {
+    assert.equal(
+      usClassTimesText(),
+      "USA, New York: 8:30–9:30 PM the evening before, and 8:30–9:30 AM. Los Angeles: 5:30–6:30 PM the evening before, and 5:30–6:30 AM. Both are one hour later from mid-March to early November.",
+    );
+    const answer = HOME_FAQ.find((f) => f.question === "Which time zones can join?")!.answer;
+    assert.ok(answer.endsWith(usClassTimesText()));
+    assert.ok(!HOME_FAQ.some((f) => f.question.startsWith("I'm joining from abroad")), "hidden while no page is live");
   },
   "times are formatted for people": () => {
     assert.equal(formatTimeRange("09:30", "10:30"), "9:30–10:30 am");

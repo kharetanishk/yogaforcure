@@ -5,10 +5,24 @@ import { motion, useReducedMotion } from "framer-motion";
 import { SECTION_IDS } from "@/lib/site";
 import { Heart } from "lucide-react";
 
-const testimonials = [
+type Testimonial = {
+  name: string;
+  role: string;
+  /** Optional: shown as "Name, City, Country" when filled. Neha will supply them. */
+  city?: string;
+  country?: string;
+  text: string;
+  avatar: string;
+  timeAgo: string;
+  likes: number;
+};
+
+const testimonials: Testimonial[] = [
   {
     name: "Manasa Hemanth",
     role: "Product Lead",
+    city: "",
+    country: "",
     text: "The sessions feel thoughtfully structured and genuinely calming. It's become the most reliable part of my week.",
     avatar: "MH",
     timeAgo: "2 weeks ago",
@@ -17,6 +31,8 @@ const testimonials = [
   {
     name: "Chaya Malakar",
     role: "Student",
+    city: "",
+    country: "",
     text: "Clear guidance, consistent progress, and a calmer mind. The experience feels premium without being intimidating.",
     avatar: "CM",
     timeAgo: "1 month ago",
@@ -25,6 +41,8 @@ const testimonials = [
   {
     name: "Megha Goutham",
     role: "Operations Manager",
+    city: "",
+    country: "",
     text: "It's the right balance of gentle and effective. I'm stronger, more mobile, and far less stressed day to day.",
     avatar: "MG",
     timeAgo: "3 weeks ago",
@@ -33,6 +51,8 @@ const testimonials = [
   {
     name: "Aarav Mehta",
     role: "Engineering Manager",
+    city: "",
+    country: "",
     text: "The pacing is excellent—calm, confident, and steady. It's helped me build a practice I can actually maintain.",
     avatar: "AM",
     timeAgo: "1 week ago",
@@ -41,6 +61,8 @@ const testimonials = [
   {
     name: "Priya Sharma",
     role: "HR / People Ops",
+    city: "",
+    country: "",
     text: "Our team sessions feel grounded and energizing. People show up, stay consistent, and feel better afterward.",
     avatar: "PS",
     timeAgo: "2 months ago",
@@ -49,6 +71,8 @@ const testimonials = [
   {
     name: "Daniel Kim",
     role: "Consultant",
+    city: "",
+    country: "",
     text: "Small improvements compounded quickly. The guidance is precise, and the overall vibe is incredibly reassuring.",
     avatar: "DK",
     timeAgo: "3 weeks ago",
@@ -61,7 +85,7 @@ function TestimonialCard({
   t,
   copy = false,
 }: {
-  t: (typeof testimonials)[number];
+  t: Testimonial;
   /** A looping copy: hidden from screen readers. */
   copy?: boolean;
 }) {
@@ -84,7 +108,7 @@ function TestimonialCard({
           {/* Header: name + time ago (exactly like YouTube) */}
           <div className="flex flex-wrap items-baseline gap-x-1.5">
             <span className="text-[13px] sm:text-sm font-medium text-white">
-              {t.name}
+              {[t.name, t.city, t.country].filter(Boolean).join(", ")}
             </span>
             <span className="text-[12px] sm:text-xs text-[#909090]">
               {t.timeAgo}

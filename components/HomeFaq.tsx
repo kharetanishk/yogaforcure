@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { HOME_FAQ, SECTION_IDS } from "@/lib/site";
 import { getWhatsAppUrl } from "@/lib/whatsapp";
 
@@ -34,6 +35,20 @@ export default function HomeFaq() {
               </summary>
               <div className="px-5 pb-5 sm:px-6 sm:pb-6 text-sm sm:text-base leading-relaxed text-[#2d2d2d]">
                 <p>{item.answer}</p>
+                {item.links && item.links.length > 0 && (
+                  <ul className="mt-3 space-y-1">
+                    {item.links.map((link) => (
+                      <li key={link.href}>
+                        <Link
+                          href={link.href}
+                          className="font-semibold text-[#2d5a2d] underline underline-offset-4 hover:text-[#1a3a1a]"
+                        >
+                          {link.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 {item.whatsapp && (
                   <a
                     href={getWhatsAppUrl()}
