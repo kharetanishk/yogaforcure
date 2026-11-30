@@ -20,6 +20,7 @@ import {
   sectionHref,
 } from "@/lib/site";
 import { getWhatsAppUrl } from "@/lib/whatsapp";
+import { countryLlmsLines } from "@/lib/countryPages";
 
 // Rebuilt at most every 5 minutes, and straight away when a post is saved.
 export const revalidate = 300;
@@ -67,6 +68,7 @@ export async function GET() {
     `- [Common questions](${SITE_URL}${sectionHref("faq")}): live classes, language, time zones, beginners, health goals, equipment, price, 1-on-1 and corporate sessions, trial classes.`,
     `- [Class photos and videos](${SITE_URL}/gallery): moments from the live classes.`,
     "",
+    ...countryLlmsLines(),
     "## Key guides",
     "",
     ...guides.map((p) => `- [${linkText(postTitle(p))}](${SITE_URL}/blog/${p.slug}): ${postDescription(p)}`),

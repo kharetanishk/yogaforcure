@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 import { INSTRUCTOR, SITE_URL, STATIC_PAGES_UPDATED } from "@/lib/site";
+import { countrySitemapEntries } from "@/lib/countryPages";
 
 // Rebuilt at most every 5 minutes, and straight away when a post is saved
 // (see lib/blogRevalidation.ts).
@@ -58,5 +59,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...(blog.images[0] && { images: [blog.images[0].url] }),
   }));
 
-  return [...staticPages, ...blogPages];
+  // Only country pages that pass the publish gate (lib/countries.ts).
+  return [...staticPages, ...countrySitemapEntries(), ...blogPages];
 }
