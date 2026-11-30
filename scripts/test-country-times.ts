@@ -2,6 +2,17 @@
 import assert from "node:assert/strict";
 import { CLASS_TIMES, WEEKLY_SESSIONS } from "../lib/site";
 import {
+  COUNTRIES,
+  type Country,
+  faqFor,
+  formatPrice,
+  isPublishable,
+  localPrices,
+  missingFields,
+  publishableCountries,
+} from "../lib/countries";
+import { countryHreflang, countryLlmsLines, countrySitemapEntries } from "../lib/countryPages";
+import {
   JANUARY_REFERENCE,
   JULY_REFERENCE,
   convertClassTimes,
@@ -9,7 +20,21 @@ import {
   observesDaylightSaving,
 } from "../lib/timezones";
 
-type Expected = { days: string; morning: string; evening: string; eveningDays?: string };
+/** A complete, fake Singapore entry. Test data only: never copy these values into lib/countries.ts. */
+function completeSingapore(): Country {
+  const sg = COUNTRIES.find((c) => c.slug === "singapore")!;
+  return {
+    ...sg,
+    faq: [...sg.faq],
+    paymentMethod: "by card in Singapore dollars",
+    platform: "TEST PLATFORM",
+    missedClassPolicy: "TEST POLICY.",
+    testimonials: [{ name: "Test", city: "Test City", country: "Singapore", text: "Test text." }],
+    published: true,
+  };
+}
+
+type Expected ={ days: string; morning: string; evening: string; eveningDays?: string };
 
 /** Local days and start–end for the 07:00 IST class and the 19:00 IST class. */
 function summary(zone: string, reference: Date) {
@@ -65,6 +90,50 @@ const tests: Record<string, () => void> = {
     assert.equal(observesDaylightSaving("Europe/London"), true);
     assert.equal(observesDaylightSaving("Asia/Singapore"), false);
     assert.equal(observesDaylightSaving("Asia/Jakarta"), false);
+  },
+  "prices are converted from the INR prices": () => {
+    assert.deepEqual(localPrices("SGD"), { group: 105, personalised: 140 });
+    assert.deepEqual(localPrices("USD"), { group: 81, personalised: 108 });
+    assert.deepEqual(localPrices("GBP"), { group: 62, personalised: 82 });
+    assert.deepEqual(localPrices("IDR"), { group: 1_490_000, personalised: 1_990_000 });
+    assert.deepEqual(localPrices("VND"), { group: 2_080_000, personalised: 2_770_000 });
+    assert.equal(formatPrice(105, "SGD"), "S$105");
+  },
+  "the committed Singapore entry is held back, naming what's missing": () => {
+    const sg = COUNTRIES.find((c) => c.slug === "singapore")!;
+    assert.equal(isPublishable(sg), false);
+    const missing = missingFields(sg);
+    for (const field of ["paymentMethod", "platform", "missedClassPolicy", "testimonials (at least one)"]) {
+      assert.ok(missing.includes(field), `expected ${field} in ${missing.join(", ")}`);
+    }
+    assert.ok(missing.some((m) => m.includes("What if I miss a class?")));
+    assert.ok(!missing.some((m) => m.startsWith("quickAnswer")), "quick answer is 40 to 60 words");
+  },
+  "no committed entry is live, so no country page leaks out": () => {
+    assert.deepEqual(publishableCountries(), []);
+    assert.equal(countryHreflang(), undefined);
+    assert.deepEqual(countrySitemapEntries(), []);
+    assert.deepEqual(countryLlmsLines(), []);
+  },
+  "published: true with gaps stops the build and names the fields": () => {
+    const sg = COUNTRIES.find((c) => c.slug === "singapore")!;
+    assert.throws(() => publishableCountries([{ ...sg, published: true }]), /singapore: .*platform/);
+  },
+  "placeholder brackets are caught anywhere in an entry": () => {
+    const fake = completeSingapore();
+    fake.faq[0] = { ...fake.faq[0], answer: "[missed-class policy]" };
+    assert.ok(missingFields(fake).some((m) => m.startsWith("faq[0].answer")));
+  },
+  "a complete entry goes live everywhere (test data only)": () => {
+    const fake = completeSingapore();
+    assert.deepEqual(missingFields(fake), []);
+    const live = publishableCountries([fake]);
+    assert.equal(live.length, 1);
+    const url = "https://yogaforcure.in/online-yoga-classes/singapore";
+    assert.deepEqual(countryHreflang(live), { "en-SG": url, "x-default": "https://yogaforcure.in/" });
+    assert.equal(countrySitemapEntries(live)[0].url, url);
+    assert.ok(countryLlmsLines(live).some((l) => l.includes(url) && l.includes("S$105")));
+    assert.equal(faqFor(fake)[4].answer, "By card in Singapore dollars.");
   },
   "times are formatted for people": () => {
     assert.equal(formatTimeRange("09:30", "10:30"), "9:30–10:30 am");
