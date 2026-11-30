@@ -28,6 +28,8 @@ import { getWhatsAppUrl } from "@/lib/whatsapp";
 type Props = { params: Promise<{ country: string }> };
 
 export const dynamicParams = false;
+// Built once per deploy from lib/countries.ts; nothing changes between deploys.
+export const revalidate = false;
 
 export function generateStaticParams() {
   return buildableCountries().map((c) => ({ country: c.slug }));
@@ -104,7 +106,7 @@ function TimesTable({ schedule, showZoneLabel }: { schedule: ZoneSchedule; showZ
     <div className="mt-6">
       {showZoneLabel && <h3 className="text-xl font-semibold text-[#1a3a1a] mb-3">{schedule.label}</h3>}
       <div className="overflow-x-auto rounded-2xl border border-[#ede8e0] shadow-sm">
-        <table className="w-full text-left text-base">
+        <table className="w-full text-left text-sm sm:text-base">
           <caption className="sr-only">
             Live class times in {schedule.label} time, converted from India Standard Time
           </caption>
@@ -121,7 +123,7 @@ function TimesTable({ schedule, showZoneLabel }: { schedule: ZoneSchedule; showZ
           <tbody>
             {schedule.standard.map((cls, i) => (
               <tr key={`${cls.istDay}-${cls.ist.start}`} className={i % 2 ? "bg-[#f5f1eb]" : "bg-white"}>
-                <th scope="row" className="px-4 sm:px-6 py-4 font-medium text-[#1a3a1a]">
+                <th scope="row" className="px-3 sm:px-6 py-4 font-medium text-[#1a3a1a]">
                   {cls.focus}
                   <span className="block text-sm font-normal text-[#2d2d2d]/70">
                     {cls.istDay}, {cls.ist.label} in India
@@ -130,7 +132,7 @@ function TimesTable({ schedule, showZoneLabel }: { schedule: ZoneSchedule; showZ
                 {columns.map((col) => {
                   const local = col.rows[i];
                   return (
-                    <td key={col.heading} className="px-4 sm:px-6 py-4 whitespace-nowrap">
+                    <td key={col.heading} className="px-3 sm:px-6 py-4 sm:whitespace-nowrap">
                       {local.weekday}, {formatTimeRange(local.start, local.end)}
                     </td>
                   );
