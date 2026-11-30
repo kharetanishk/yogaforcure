@@ -61,9 +61,49 @@ export async function getCountryBySlug(slug: string): Promise<Country | undefine
   }
 }
 
-/** All pages for the admin list. Copies in the starter pages the first time. Throws if the table is missing. */
+/**
+ * Creates the CountryPage table if it isn't there yet. Deploys don't change
+ * the database, so the admin panel does it the first time Country pages is
+ * opened. Same statements as prisma/sql/2026-11-30-country-pages.sql: they only
+ * add a new empty table, and do nothing when it already exists.
+ */
+async function ensureCountryTable(): Promise<void> {
+  // Prisma's own queries use the schema named in DATABASE_URL (default "public");
+  // raw SQL doesn't, so name it here.
+  let schema = "public";
+  try {
+    schema = new URL(process.env.DATABASE_URL ?? "").searchParams.get("schema") || "public";
+  } catch {
+    // Not a URL we can read: keep the default.
+  }
+  if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(schema)) throw new Error(`Unexpected database schema name: ${schema}`);
+  const table = `"${schema}"."CountryPage"`;
+  await prisma.$executeRawUnsafe(`CREATE TABLE IF NOT EXISTS ${table} (
+    "id" TEXT NOT NULL,
+    "slug" TEXT NOT NULL,
+    "published" BOOLEAN NOT NULL DEFAULT false,
+    "data" JSONB NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+    CONSTRAINT "CountryPage_pkey" PRIMARY KEY ("id")
+  )`);
+  await prisma.$executeRawUnsafe(`CREATE UNIQUE INDEX IF NOT EXISTS "CountryPage_slug_key" ON ${table}("slug")`);
+}
+
+/**
+ * All pages for the admin list. The first time, it creates the table if it is
+ * missing and copies in the starter pages. Admin only (the API checks).
+ */
 export async function listCountriesForAdmin(): Promise<CountryRow[]> {
-  if ((await prisma.countryPage.count()) === 0) {
+  let count: number;
+  try {
+    count = await prisma.countryPage.count();
+  } catch (error) {
+    if (!isMissingTable(error)) throw error;
+    await ensureCountryTable();
+    count = 0;
+  }
+  if (count === 0) {
     await prisma.countryPage.createMany({
       data: STARTER_COUNTRIES.map((c) => ({ slug: c.slug, published: false, data: countryData(c) })),
       skipDuplicates: true,
@@ -74,7 +114,7 @@ export async function listCountriesForAdmin(): Promise<CountryRow[]> {
 }
 
 export const MISSING_TABLE_MESSAGE =
-  "The country pages table hasn't been created on this database yet. Ask Tanishk to run prisma/sql/2026-11-30-country-pages.sql (instructions are in that file).";
+  "Country pages aren't set up on this database yet. Open Dashboard → Country pages once and they are created automatically.";
 
 /**
  * Why a submitted page can't be saved, or null when it can. A page can only

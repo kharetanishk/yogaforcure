@@ -1,5 +1,7 @@
 -- Adds the CountryPage table for the admin "Country pages" editor.
--- Run ONCE on production BEFORE deploying the feature/country-pages code.
+-- You normally don't need to run this: the admin panel creates the table the first
+-- time someone opens Dashboard → Country pages (lib/countryStore.ts, same SQL).
+-- Run it by hand only if that fails, e.g. the database user can't create tables.
 -- It only creates a new, empty table; it does not change or read posts,
 -- images or admins. Safe to run twice (IF NOT EXISTS).
 --
