@@ -44,14 +44,25 @@ jobs:
           command -v curl >/dev/null || exit 10
 
           # 1. Back up the database (outside the repo and every Docker volume).
+          #    Private: folder 700, files 600, readable only by the deploy user.
           BACKUP_DIR=/var/www/yogaforcure-backups
+          umask 077
           mkdir -p "$BACKUP_DIR" || exit 11
+          chmod 700 "$BACKUP_DIR" || exit 11
           DUMP="$BACKUP_DIR/db-$(date -u +%Y%m%d-%H%M%S).sql.gz"
           docker exec yogabyneha_postgres pg_dumpall -U postgres | gzip > "$DUMP" || exit 12
           gzip -t "$DUMP" || exit 13
           TABLES=$(zcat "$DUMP" | grep -cE 'CREATE TABLE [^ ]*"Blog"' || true)
           [ "${TABLES:-0}" -ge 1 ] || exit 14
+          chmod 600 "$BACKUP_DIR"/db-*.sql.gz
           echo "Backup OK: $DUMP"
+
+          #    Keep the 10 newest backups; delete older ones. Only db-*.sql.gz
+          #    files in this folder are ever considered.
+          ls -1t "$BACKUP_DIR"/db-*.sql.gz | tail -n +11 | while IFS= read -r old; do
+            rm -f -- "$old" && echo "Removed old backup $old"
+          done
+          echo "Backups kept: $(ls -1 "$BACKUP_DIR"/db-*.sql.gz | wc -l)"
 
           # 2. Get the new code.
           git pull origin main || exit 20
