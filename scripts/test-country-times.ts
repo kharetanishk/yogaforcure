@@ -183,6 +183,9 @@ const tests: Record<string, () => void> = {
     );
     const answer = HOME_FAQ.find((f) => f.question === "Which time zones can join?")!.answer;
     assert.ok(answer.endsWith(usClassTimesText()));
+    // Classes are Mon/Wed/Fri with two batches each, never "daily".
+    assert.ok(answer.includes("Classes run on Monday, Wednesday and Friday. Each of those days has two batches, 7–8 AM and 7–8 PM IST, so you can join whichever suits you."));
+    for (const item of HOME_FAQ) assert.ok(!/\bdaily batch|every day\b/i.test(item.answer), item.question);
   },
   "times are formatted for people": () => {
     assert.equal(formatTimeRange("09:30", "10:30"), "9:30–10:30 am");

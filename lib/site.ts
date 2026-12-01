@@ -199,7 +199,7 @@ export const HOME_FAQ: HomeFaqItem[] = [
   {
     question: "Which time zones can join?",
     answer:
-      "Students join from India, the UK, Singapore, Southeast Asia and Korea. There are two daily batches, 7–8 AM and 7–8 PM IST: UK 1:30–2:30 AM and 1:30–2:30 PM (one hour later in summer); Singapore, Malaysia and the Philippines 9:30–10:30 AM and 9:30–10:30 PM; Thailand, Vietnam and Jakarta 8:30–9:30 AM and 8:30–9:30 PM; Korea 10:30–11:30 AM and 10:30–11:30 PM. " +
+      "Students join from India, the UK, Singapore, Southeast Asia and Korea. Classes run on Monday, Wednesday and Friday. Each of those days has two batches, 7–8 AM and 7–8 PM IST, so you can join whichever suits you. In local time: UK 1:30–2:30 AM and 1:30–2:30 PM (one hour later in summer); Singapore, Malaysia and the Philippines 9:30–10:30 AM and 9:30–10:30 PM; Thailand, Vietnam and Jakarta 8:30–9:30 AM and 8:30–9:30 PM; Korea 10:30–11:30 AM and 10:30–11:30 PM. " +
       usClassTimesText(),
   },
   {
