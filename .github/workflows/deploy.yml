@@ -32,16 +32,18 @@ jobs:
 
           # Outside the repo and outside every Docker volume.
           BACKUP_DIR=/var/www/yogaforcure-backups
-          mkdir -p "$BACKUP_DIR"
+          # Each failure has its own exit code, shown on the run page without login.
+          mkdir -p "$BACKUP_DIR" || exit 11
           DUMP="$BACKUP_DIR/db-$(date -u +%Y%m%d-%H%M%S)-before-new-deploy-script.sql.gz"
 
           # Read-only dump of every database in the Postgres container.
-          docker exec yogabyneha_postgres pg_dumpall -U postgres | gzip > "$DUMP"
+          docker exec yogabyneha_postgres pg_dumpall -U postgres | gzip > "$DUMP" || exit 12
 
           # Fail the run if the file is broken or holds no blog table.
-          gzip -t "$DUMP"
-          zcat "$DUMP" | grep -qE 'CREATE TABLE [^ ]*"Blog"' \
-            || { echo "Backup has no Blog table"; exit 1; }
+          # (grep -c reads the whole stream; grep -q would break the pipe.)
+          gzip -t "$DUMP" || exit 13
+          TABLES=$(zcat "$DUMP" | grep -cE 'CREATE TABLE [^ ]*"Blog"' || true)
+          [ "${TABLES:-0}" -ge 1 ] || exit 14
           echo "Backup OK: $DUMP ($(du -h "$DUMP" | cut -f1))"
           ls -l "$BACKUP_DIR"
           REMOTE
