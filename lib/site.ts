@@ -189,12 +189,12 @@ export const HOME_FAQ: HomeFaqItem[] = [
   {
     question: "Are the classes live or recorded?",
     answer:
-      "Live. Neha teaches every group class in real time online, three days a week: Monday, Wednesday and Friday. You get a link to join on WhatsApp after you sign up.",
+      "Live. I teach every group class in real time online, three days a week: Monday, Wednesday and Friday. You get a link to join on WhatsApp after you sign up.",
   },
   {
     question: "What language are classes taught in?",
     answer:
-      "English. Neha teaches in clear, simple English, so students from any country can follow every instruction and understand why each movement matters.",
+      "English. I teach in clear, simple English, so students from any country can follow every instruction and understand why each movement matters.",
   },
   {
     question: "Which time zones can join?",
@@ -205,12 +205,12 @@ export const HOME_FAQ: HomeFaqItem[] = [
   {
     question: "I'm a complete beginner. Is this for me?",
     answer:
-      "Yes. The classes welcome complete beginners as well as experienced students. Neha offers easier versions of each pose, so you can start where you are and build up safely.",
+      "Yes. My classes welcome complete beginners as well as experienced students. I offer easier versions of each pose, so you can start where you are and build up safely.",
   },
   {
     question: "Can yoga help with PCOD/PCOS, back pain or stress?",
     answer:
-      "Yoga can help many people manage PCOD/PCOS symptoms, back pain from sitting and everyday stress, alongside their doctor's advice. Neha has written detailed guides on each of these on the blog. Tell her your concerns on WhatsApp before you join.",
+      "Yoga can help many people manage PCOD/PCOS symptoms, back pain from sitting and everyday stress, alongside their doctor's advice. I've written detailed guides on each of these on the blog. Tell me your concerns on WhatsApp before you join.",
     whatsapp: true,
   },
   {
