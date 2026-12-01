@@ -18,6 +18,7 @@ jobs:
       # Exit codes (shown on the run page without logging in):
       #   10 curl missing on the server   11 backup folder   12 pg_dumpall
       #   13 broken backup file           14 backup has no Blog table
+      #   15 backup folder not 700 or a backup file not 600
       #   20 git pull                     30 build failed (old version still live)
       #   40 swap failed (rolled back)    41 new version unhealthy (rolled back)
       - name: Deploy application on VPS
@@ -58,11 +59,21 @@ jobs:
           echo "Backup OK: $DUMP"
 
           #    Keep the 10 newest backups; delete older ones. Only db-*.sql.gz
-          #    files in this folder are ever considered.
-          ls -1t "$BACKUP_DIR"/db-*.sql.gz | tail -n +11 | while IFS= read -r old; do
+          #    files in this folder are ever considered, and any file with
+          #    "before-new-deploy-script" in its name is never deleted here
+          #    (the user removes it by hand once it is copied off the server).
+          ls -1t "$BACKUP_DIR"/db-*.sql.gz | { grep -v -- 'before-new-deploy-script' || true; } \
+            | tail -n +11 | while IFS= read -r old; do
             rm -f -- "$old" && echo "Removed old backup $old"
           done
           echo "Backups kept: $(ls -1 "$BACKUP_DIR"/db-*.sql.gz | wc -l)"
+
+          #    Prove the folder is 700 and every backup is 600 (exit 15 if not;
+          #    this is before the build, so the live site is untouched).
+          [ "$(stat -c %a "$BACKUP_DIR")" = 700 ] || exit 15
+          BAD_PERMS=$(find "$BACKUP_DIR" -maxdepth 1 -name 'db-*.sql.gz' ! -perm 600 | wc -l)
+          [ "$BAD_PERMS" -eq 0 ] || exit 15
+          echo "Permissions OK: folder 700, $(ls -1 "$BACKUP_DIR"/db-*.sql.gz | wc -l) files 600"
 
           # 2. Get the new code.
           git pull origin main || exit 20
