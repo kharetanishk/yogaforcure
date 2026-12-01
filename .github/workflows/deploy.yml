@@ -10,10 +10,17 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # ONE-OFF RUN: only backs up the database on the server. It does not pull,
-      # build or restart anything, so the live site is untouched. The next commit
-      # brings the build-then-swap deploy script.
-      - name: Back up the database on the VPS
+      # Build first, then swap. The old version keeps serving the site while the
+      # new one builds; if the build or the health check fails, the old version
+      # stays (or comes back). Only the app container is replaced: the Postgres
+      # container and its volume are never stopped or touched.
+      #
+      # Exit codes (shown on the run page without logging in):
+      #   10 curl missing on the server   11 backup folder   12 pg_dumpall
+      #   13 broken backup file           14 backup has no Blog table
+      #   20 git pull                     30 build failed (old version still live)
+      #   40 swap failed (rolled back)    41 new version unhealthy (rolled back)
+      - name: Deploy application on VPS
         env:
           HOST: ${{ secrets.HOST }}
           USERNAME: ${{ secrets.USERNAME }}
@@ -29,21 +36,62 @@ jobs:
             -o StrictHostKeyChecking=accept-new \
             "$USERNAME@$HOST" 'bash -s' <<'REMOTE'
           set -euo pipefail
+          cd /var/www/yogaforcure
 
-          # Outside the repo and outside every Docker volume.
+          APP_CONTAINER=yogabyneha_app
+          APP_IMAGE=yogabyneha-app      # set as `image:` in docker-compose.yml
+
+          command -v curl >/dev/null || exit 10
+
+          # 1. Back up the database (outside the repo and every Docker volume).
           BACKUP_DIR=/var/www/yogaforcure-backups
-          # Each failure has its own exit code, shown on the run page without login.
           mkdir -p "$BACKUP_DIR" || exit 11
-          DUMP="$BACKUP_DIR/db-$(date -u +%Y%m%d-%H%M%S)-before-new-deploy-script.sql.gz"
-
-          # Read-only dump of every database in the Postgres container.
+          DUMP="$BACKUP_DIR/db-$(date -u +%Y%m%d-%H%M%S).sql.gz"
           docker exec yogabyneha_postgres pg_dumpall -U postgres | gzip > "$DUMP" || exit 12
-
-          # Fail the run if the file is broken or holds no blog table.
-          # (grep -c reads the whole stream; grep -q would break the pipe.)
           gzip -t "$DUMP" || exit 13
           TABLES=$(zcat "$DUMP" | grep -cE 'CREATE TABLE [^ ]*"Blog"' || true)
           [ "${TABLES:-0}" -ge 1 ] || exit 14
-          echo "Backup OK: $DUMP ($(du -h "$DUMP" | cut -f1))"
-          ls -l "$BACKUP_DIR"
+          echo "Backup OK: $DUMP"
+
+          # 2. Get the new code.
+          git pull origin main || exit 20
+
+          # 3. Keep the running version as "previous" for rollback.
+          OLD_ID=$(docker inspect --format '{{.Image}}' "$APP_CONTAINER" 2>/dev/null || true)
+          if [ -n "$OLD_ID" ]; then
+            docker tag "$OLD_ID" "$APP_IMAGE:previous"
+            echo "Saved running image as $APP_IMAGE:previous"
+          fi
+
+          rollback() {
+            if [ -n "$OLD_ID" ]; then
+              echo "Rolling back to $APP_IMAGE:previous"
+              docker tag "$APP_IMAGE:previous" "$APP_IMAGE:latest"
+              docker compose up -d --no-deps --no-build --force-recreate app
+            fi
+          }
+
+          # 4. Build while the old version keeps serving the site.
+          docker compose build app || { echo "Build failed; old version still live"; exit 30; }
+
+          # 5. Swap only the app container (Postgres untouched).
+          docker compose up -d --no-deps --no-build app || { rollback; exit 40; }
+
+          # 6. Health check: the homepage must answer within about 90 seconds.
+          healthy=0
+          for i in $(seq 1 30); do
+            if curl -fsS -o /dev/null --max-time 5 http://127.0.0.1:3000/; then healthy=1; break; fi
+            sleep 3
+          done
+          if [ "$healthy" -ne 1 ]; then
+            echo "New version did not answer; last log lines:"
+            docker logs --tail 40 "$APP_CONTAINER" || true
+            rollback
+            exit 41
+          fi
+          echo "New version is live"
+
+          # 7. Remove only dangling (untagged) images. Never system/volume prune.
+          #    "latest" and "previous" are tagged, so they are kept.
+          docker image prune -f
           REMOTE

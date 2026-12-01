@@ -2,6 +2,8 @@ services:
   app:
     build:
       context: .
+    # Fixed name so the deploy script can keep a "previous" tag for rollback.
+    image: yogabyneha-app:latest
 
     container_name: yogabyneha_app
     restart: unless-stopped
